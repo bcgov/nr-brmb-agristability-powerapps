@@ -4,7 +4,7 @@
   "type": "Microsoft.PowerApps/apis",
   "properties": {
     "displayName": "Microsoft Dataverse",
-    "iconUri": "https://static.powerapps.com/resource/ppcr/releases/v1.0.1831/1.0.1831.5064/commondataserviceforapps/icon.png",
+    "iconUri": "https://static.powerapps.com/resource/ppcr/releases/v1.0.1836/1.0.1836.5148/commondataserviceforapps/icon.png",
     "iconBrandColor": "",
     "apiEnvironment": "Shared",
     "isCustomApi": false,
@@ -688,7 +688,7 @@
                 },
                 "x-ms-summary": "Table name",
                 "type": "string",
-                "x-ms-description-for-model": "REQUIRED. Set to the exact entity set name (plural collection name) of a Dataverse table that exists in the selected environment, chosen from the available table list - do NOT guess, invent, or assume a table name. Custom tables use a publisher prefix (e.g. dws_, cr3a_) and exist only if deployed to this environment; using a table that does not exist returns 404. Use get_tables to discover valid names if unsure. Examples: contacts, accounts, access_rights.",
+                "x-ms-description-for-model": "Set to the entity set name (plural collection name) of the target Microsoft Dataverse table. Example: accounts, contacts, incidents. If the value is not already known from context, call GetEntities first to enumerate valid values.",
                 "x-ms-name-for-model": "entity_name"
               },
               {
@@ -699,7 +699,7 @@
                 "x-ms-summary": "Select columns",
                 "x-ms-visibility": "important",
                 "type": "string",
-                "x-ms-description-for-model": "Optional. Comma-separated list of column logical names to return. Omit to return all columns. Example: name,emailaddress1,telephone1.",
+                "x-ms-description-for-model": "Optional. Comma-separated list of column logical names to return, taken from the table's metadata. Never guess from a display label, the user's wording, or a conventional name such as name or <prefix>_name; a column the table lacks returns HTTP 400, and then do not send the same column again. List plain column names only: never append an OData annotation such as @OData.Community.Display.V1.FormattedValue (that returns HTTP 400); formatted values for option sets, lookups and dates are returned automatically for the selected columns. Omit to return all columns. Example: emailaddress1,telephone1.",
                 "x-ms-name-for-model": "select"
               },
               {
@@ -710,7 +710,7 @@
                 "x-ms-summary": "Filter rows",
                 "x-ms-visibility": "important",
                 "type": "string",
-                "x-ms-description-for-model": "Optional. OData $filter expression using column logical names and the comparison/logical operators eq, ne, gt, ge, lt, le, and, or. Wrap string and date values in single quotes. Example: statuscode eq 1 and revenue gt 1000.",
+                "x-ms-description-for-model": "Optional. OData $filter expression using column logical names from the table's metadata (never a display label or a guessed name) and the comparison/logical operators eq, ne, gt, ge, lt, le, and, or. Wrap string and date values in single quotes. Example: statuscode eq 1 and revenue gt 1000.",
                 "x-ms-name-for-model": "filter"
               },
               {
@@ -721,7 +721,7 @@
                 "x-ms-summary": "Sort By",
                 "x-ms-visibility": "important",
                 "type": "string",
-                "x-ms-description-for-model": "Optional. Sort expression: one or more column logical names each followed by asc or desc. Example: createdon desc.",
+                "x-ms-description-for-model": "Optional. Sort expression: one or more column logical names from the table's metadata (never a display label or a guessed name), each followed by asc or desc. Omit orderby unless the user asked for a specific order or a ranked result such as latest, oldest, highest or top N by a column; sorting a large table, especially on a column that is not indexed, can time out, and rows do not need sorting to be filtered, counted or summarized. Example: createdon desc.",
                 "x-ms-name-for-model": "orderby"
               },
               {
@@ -744,7 +744,7 @@
                 "x-ms-visibility": "important",
                 "type": "string",
                 "x-ms-name-for-model": "fetch_xml",
-                "x-ms-description-for-model": "Set to a FetchXML query string for advanced querying. Leave empty to use the OData query options instead."
+                "x-ms-description-for-model": "Set to a FetchXML query string for advanced querying. Prefer the OData options (select, filter, orderby, top) for a simple read of one table; use FetchXML only when OData cannot express the query, such as an aggregate (count, sum, average, group by) or a condition on a related table. In a non-aggregate FetchXML query set top on <fetch>, for example <fetch top='50'>, unless the user needs every matching row; then leave top off and page with <fetch> attributes instead: set count (rows per page, up to 5000) and page='1', and while the response's @Microsoft.Dynamics.CRM.morerecords is true, request the next page by incrementing page and setting paging-cookie to the XML-encoded @Microsoft.Dynamics.CRM.fetchxmlpagingcookie value from the previous response. skiptoken applies only to OData queries, not to FetchXML. In an aggregate query (aggregate='true'), sort with <order alias='...'/> on an aliased attribute, never <order attribute='...'/>, and leave orderby empty because Dataverse also applies it to an aggregate query and rejects it. Leave empty to use the OData query options instead."
               },
               {
                 "name": "$top",
@@ -755,7 +755,7 @@
                 "x-ms-visibility": "important",
                 "type": "integer",
                 "format": "int32",
-                "x-ms-description-for-model": "Optional. Maximum number of rows to return. Accepts a positive integer up to 5000; defaults to 5000.",
+                "x-ms-description-for-model": "Optional. Maximum number of rows to return. Always set it: use the number of rows the user asked for, otherwise a small value such as 50 for a lookup, list or summary. Leave it unset only when the user needs every matching row, and then page with skiptoken. If the user asks how many rows match, use a FetchXML aggregate count instead of listing rows to count them. Accepts a positive integer up to 5000; defaults to 5000 when unset.",
                 "x-ms-name-for-model": "top"
               },
               {
@@ -870,7 +870,7 @@
                 },
                 "x-ms-summary": "Table name",
                 "type": "string",
-                "x-ms-description-for-model": "Name of the target Dataverse table (e.g., 'contacts', 'access_rights'). Use get_tables to discover valid names.",
+                "x-ms-description-for-model": "Set to the entity set name (plural collection name) of the target Microsoft Dataverse table. Example: accounts, contacts, incidents. If the value is not already known from context, call GetEntities first to enumerate valid values.",
                 "x-ms-name-for-model": "entity_name"
               },
               {
@@ -891,7 +891,7 @@
                   }
                 },
                 "x-ms-summary": "Row Item",
-                "x-ms-description-for-model": "Set to a JSON object containing the column values for the new row. Keys must be column logical names (case-sensitive). For lookup columns use the @odata.bind format, e.g. \"primarycontactid@odata.bind\": \"/contacts(<guid>)\". Example: {\"name\": \"Contoso Ltd\", \"telephone1\": \"+1 425 555 0100\"}.",
+                "x-ms-description-for-model": "Set to a JSON object containing the column values for the new row. Keys must be column logical names (case-sensitive). For lookup columns use the @odata.bind format, e.g. \"primarycontactid@odata.bind\": \"/contacts(<guid>)\". Example: {\"name\": \"Contoso Ltd\", \"telephone1\": \"+1 425 555 0100\"}. Use JSON true or false, not 1 or 0, for Boolean column values. For values known to belong to numeric columns, use JSON numbers rather than quoted numeric strings.",
                 "x-ms-name-for-model": "item"
               }
             ],
@@ -933,7 +933,7 @@
             "summary": "List rows from selected environment",
             "description": "List rows from a table in a Power Platform environment.",
             "x-ms-name-for-model": "list_records_with_organization",
-            "x-ms-description-for-model": "Retrieve rows from a Microsoft Dataverse table in a specific Power Platform environment, matching optional OData query options ($select, $filter, $orderby, $expand, $top) or a FetchXML query, with paging support. Returns the matching rows.",
+            "x-ms-description-for-model": "MANDATORY: any $select, $filter, $orderby, or $expand must use column logical names verified by GetMetadataForGetEntityWithOrganization for this exact environment and table (call it with the same entity set name you pass as entity_name here) - reuse metadata already fetched this conversation if it contains every needed column, else fetch metadata first. A display label or a word from the user's request may not be a logical name, and a property the table lacks returns HTTP 400; never guess one. If a requested column is absent from metadata, explain that it does not exist and do not call this operation with that column. Retrieve rows from a Microsoft Dataverse table in a specific Power Platform environment, matching optional OData query options ($select, $filter, $orderby, $expand, $top) or a FetchXML query, with paging support. Returns the matching rows.",
             "operationId": "ListRecordsWithOrganization",
             "consumes": [],
             "produces": [
@@ -1001,7 +1001,7 @@
                 "x-ms-summary": "Environment",
                 "x-ms-visibility": "important",
                 "x-ms-name-for-model": "organization",
-                "x-ms-description-for-model": "Set to the name or ID of the Power Platform environment containing the Dataverse table. Example: Default or Prod-CRM-Europe.",
+                "x-ms-description-for-model": "Set to the base URL of the Power Platform environment that contains the target Dataverse table. Provide the environment URL, not its display name. Example: https://org12345.crm.dynamics.com/. If the value is not already known from context, call GetOrganizations first to enumerate valid values.",
                 "type": "string"
               },
               {
@@ -1045,7 +1045,7 @@
                 },
                 "x-ms-summary": "Table name",
                 "x-ms-name-for-model": "entity_name",
-                "x-ms-description-for-model": "REQUIRED. Set to the exact entity set name (plural collection name) of a Dataverse table that exists in the selected environment, chosen from the available table list for that environment - do NOT guess, invent, or assume a table name. Custom tables use a publisher prefix (e.g. dws_, cr3a_) and exist only if deployed to this environment; using a table that does not exist returns 404. If unsure, list the environment's tables first and use a value confirmed to exist. Examples: accounts, contacts, incidents.",
+                "x-ms-description-for-model": "Set to the entity set name (plural collection name) of the target Microsoft Dataverse table. Example: accounts, contacts, incidents. If the value is not already known from context, call GetEntitiesWithOrganization first to enumerate valid values.",
                 "type": "string"
               },
               {
@@ -1056,7 +1056,7 @@
                 "x-ms-summary": "Select columns",
                 "x-ms-visibility": "important",
                 "x-ms-name-for-model": "select",
-                "x-ms-description-for-model": "Optional. Comma-separated list of column logical names to return. Omit to return all columns. Example: name,emailaddress1.",
+                "x-ms-description-for-model": "Optional. Comma-separated list of column logical names to return. Use ONLY names verified by GetMetadataForGetEntityWithOrganization for this exact environment and table - reuse metadata already fetched this conversation if it contains every needed column, else fetch metadata first. Never guess from a display label or the user's wording; if a requested column is absent from metadata, explain that it does not exist and do not call this operation with that column. List plain column names only: never append an OData annotation such as @OData.Community.Display.V1.FormattedValue (that returns HTTP 400); formatted values for option sets, lookups and dates are returned automatically for the selected columns. Omit to return all columns. Example: name,emailaddress1.",
                 "type": "string"
               },
               {
@@ -1067,7 +1067,7 @@
                 "x-ms-summary": "Filter rows",
                 "x-ms-visibility": "important",
                 "x-ms-name-for-model": "filter",
-                "x-ms-description-for-model": "Optional. OData $filter expression using column logical names and the comparison/logical operators eq, ne, gt, ge, lt, le, and, or. Wrap string and date values in single quotes. Example: statuscode eq 1.",
+                "x-ms-description-for-model": "Optional. OData $filter expression using ONLY column logical names verified by GetMetadataForGetEntityWithOrganization for this exact environment and table - reuse metadata already fetched this conversation if it contains every needed column, else fetch metadata first. Never guess from a display label or the user's wording; if a requested column is absent from metadata, explain that it does not exist and do not call this operation with that column. Supported comparison/logical operators: eq, ne, gt, ge, lt, le, and, or, not; string functions include contains, startswith, and endswith. Wrap string values in single quotes and escape embedded quotes by doubling them. Date-time literals use unquoted ISO-8601 with a timezone, for example createdon gt 2024-01-01T00:00:00Z. Example: statuscode eq 1.",
                 "type": "string"
               },
               {
@@ -1078,7 +1078,7 @@
                 "x-ms-summary": "Sort By",
                 "x-ms-visibility": "important",
                 "x-ms-name-for-model": "orderby",
-                "x-ms-description-for-model": "Optional. Sort expression: one or more column logical names each followed by asc or desc. Example: createdon desc.",
+                "x-ms-description-for-model": "Optional. Sort expression using ONLY column logical names verified by GetMetadataForGetEntityWithOrganization for this exact environment and table - reuse metadata already fetched this conversation if it contains every needed column, else fetch metadata first. Never guess from a display label or the user's wording; if a requested column is absent from metadata, explain that it does not exist and do not call this operation with that column. Use one or more verified names, each followed by asc or desc. Omit orderby unless the user asked for a specific order or a ranked result such as latest, oldest, highest or top N by a column; sorting a large table, especially on a column that is not indexed, can time out, and rows do not need sorting to be filtered, counted or summarized. Example: createdon desc.",
                 "type": "string"
               },
               {
@@ -1089,7 +1089,7 @@
                 "x-ms-summary": "Expand Query",
                 "x-ms-visibility": "advanced",
                 "x-ms-name-for-model": "expand",
-                "x-ms-description-for-model": "Optional. OData $expand expression to include related rows from lookup or relationship columns. Example: primarycontactid($select=fullname,emailaddress1).",
+                "x-ms-description-for-model": "Optional. OData $expand expression using ONLY relationship and column logical names verified by GetMetadataForGetEntityWithOrganization for this exact environment and table - reuse metadata already fetched this conversation if it contains every needed name, else fetch metadata first. Never guess from a display label or the user's wording; if a requested name is absent from metadata, explain that it does not exist and do not call this operation with that name. Example: primarycontactid($select=fullname,emailaddress1).",
                 "type": "string"
               },
               {
@@ -1100,7 +1100,7 @@
                 "x-ms-summary": "Fetch Xml Query",
                 "x-ms-visibility": "important",
                 "x-ms-name-for-model": "fetch_xml",
-                "x-ms-description-for-model": "Optional. A complete FetchXML query string wrapped in <fetch>...</fetch>. When provided it defines the query instead of the OData options. Example: <fetch><entity name=\"account\">...</entity></fetch>.",
+                "x-ms-description-for-model": "Optional. A complete FetchXML query string wrapped in <fetch>...</fetch>. When provided it defines the query instead of the OData options. Prefer the OData options (select, filter, orderby, top) for a simple read of one table; use FetchXML only when OData cannot express the query, such as an aggregate (count, sum, average, group by) or a condition on a related table. In a non-aggregate FetchXML query set top on <fetch>, for example <fetch top='50'>, unless the user needs every matching row; then leave top off and page with <fetch> attributes instead: set count (rows per page, up to 5000) and page='1', and while the response's @Microsoft.Dynamics.CRM.morerecords is true, request the next page by incrementing page and setting paging-cookie to the XML-encoded @Microsoft.Dynamics.CRM.fetchxmlpagingcookie value from the previous response. skiptoken applies only to OData queries, not to FetchXML. In an aggregate query (aggregate='true'), sort with <order alias='...'/> on an aliased attribute, never <order attribute='...'/>, and leave orderby empty because Dataverse also applies it to an aggregate query and rejects it. Example: <fetch><entity name=\"account\">...</entity></fetch>.",
                 "type": "string"
               },
               {
@@ -1111,7 +1111,7 @@
                 "x-ms-summary": "Row count",
                 "x-ms-visibility": "important",
                 "x-ms-name-for-model": "top",
-                "x-ms-description-for-model": "Optional. Maximum number of rows to return. Accepts a positive integer.",
+                "x-ms-description-for-model": "Optional. Maximum number of rows to return. Always set it: use the number of rows the user asked for, otherwise a small value such as 50 for a lookup, list or summary. Leave it unset only when the user needs every matching row, and then page with skiptoken. If the user asks how many rows match, use a FetchXML aggregate count instead of listing rows to count them. Accepts a positive integer.",
                 "type": "integer",
                 "format": "int32"
               },
@@ -1233,7 +1233,7 @@
             "summary": "Add a new row to selected environment",
             "description": "Create a new row in a table in a Power Platform environment.",
             "x-ms-name-for-model": "create_record_with_organization",
-            "x-ms-description-for-model": "Create (add) a new row in the specified Microsoft Dataverse table in a specific Power Platform environment and return the created row. Provide all column values inside the item object.",
+            "x-ms-description-for-model": "MANDATORY: before calling this operation, call GetMetadataForPostEntityWithOrganization for this exact organization and entity_name (the same entity set name you pass here) to verify every requested writable column, value type, and lookup representation - reuse metadata already fetched this conversation only when it covers every requested field for that same organization and table. Build item only from logical column names and types present in that metadata, except that a lookup is bound through its navigation property as described next; never trust an asserted logical name or guess a field, type, or lookup representation. Set a lookup (reference) column only through its single-valued navigation property: the key is that navigation property name followed by @odata.bind, copied exactly from the metadata including letter case, and the value is /<entity set name of the referenced table>(<GUID of an existing row>), e.g. \"primarycontactid@odata.bind\": \"/contacts(00000000-0000-0000-0000-000000000001)\". The navigation property name is not always the lookup column's logical name; use the exact name the metadata returns for the selected relationship and target table, never a name inferred from a naming pattern. For example, a contact's company (customer) lookup bound to an account uses parentcustomerid_account rather than parentcustomerid, an account's owner lookup uses ownerid, and a task's regarding lookup bound to an account uses regardingobjectid_account_task; verify the name in this environment's metadata. Never send a lookup as the _<column>_value property, a bare GUID, or a display name, and never guess a navigation property name, an entity set name or a GUID. If any requested field is absent or ambiguous, explain what could not be verified and do not call this operation. If Dataverse rejects the row through a plug-in or business rule in the environment (for example error code 0x80040265), report that message to the user rather than retrying the same row. Create (add) a new row in the specified Microsoft Dataverse table in a specific Power Platform environment and return the created row.",
             "operationId": "CreateRecordWithOrganization",
             "consumes": [],
             "produces": [
@@ -1301,7 +1301,7 @@
                 "x-ms-summary": "Environment",
                 "x-ms-visibility": "important",
                 "x-ms-name-for-model": "organization",
-                "x-ms-description-for-model": "Set this to the environment base URL containing the target Dataverse table. You MUST use a URL and NOT environment name. If name is provided, map to correct URL. If you cannot infer the base URL, default to URL of (Current). Examples: https://org12345.crm.dynamics.com/, https://exampleenv.crm.dynamics.com/",
+                "x-ms-description-for-model": "Set to the base URL of the Power Platform environment that contains the target Dataverse table. Provide the environment URL, not its display name. Example: https://org12345.crm.dynamics.com/. If the value is not already known from context, call GetOrganizations first to enumerate valid values.",
                 "type": "string"
               },
               {
@@ -1334,7 +1334,7 @@
                 },
                 "x-ms-summary": "Table name",
                 "x-ms-name-for-model": "entity_name",
-                "x-ms-description-for-model": "Set this to the entity set name for the Dataverse table in which you are adding the row. Examples: accounts, contacts, incidents, cr3a_customtables.",
+                "x-ms-description-for-model": "Set to the entity set name (plural collection name) of the target Microsoft Dataverse table. Example: accounts, contacts, incidents. If the value is not already known from context, call GetEntitiesWithOrganization first to enumerate valid values.",
                 "type": "string"
               },
               {
@@ -1371,7 +1371,7 @@
                 },
                 "x-ms-summary": "Row Item",
                 "x-ms-name-for-model": "item",
-                "x-ms-description-for-model": "Set to a JSON object containing the column values for the new row. Keys must be column logical names (case-sensitive). For lookup columns use the @odata.bind format, e.g. \"primarycontactid@odata.bind\": \"/contacts(<guid>)\". Example: {\"name\": \"Contoso Ltd\", \"telephone1\": \"+1 425 555 0100\"}."
+                "x-ms-description-for-model": "MANDATORY: populate this object only after GetMetadataForPostEntityWithOrganization has verified every requested field for this exact organization and entity_name. Include only writable logical column names returned by that metadata and match each JSON value to its returned type; an asserted or plausible-looking logical name is not verification. Never invent a column or coerce an uncertain value. Use logical column names for ordinary columns; for lookup columns use the @odata.bind format instead, e.g. \"primarycontactid@odata.bind\": \"/contacts(<guid>)\"; do not use a raw id or display name. The @odata.bind key is the case-sensitive single-valued navigation property name exactly as the metadata returns it for that relationship and target table, which can differ from the lookup column's logical name (e.g. a contact's company lookup bound to an account uses \"parentcustomerid_account@odata.bind\"); never infer it from a naming pattern. The value is /<entity set name of the referenced table>(<GUID of an existing row>). Example: {\"name\": \"Contoso Ltd\", \"telephone1\": \"+1 425 555 0100\"}. Use JSON true or false, not 1 or 0, for Boolean column values. Use JSON numbers rather than quoted numeric strings for numeric columns. Use an ISO 8601 value only when the metadata identifies a date or date-time column. If metadata does not contain a requested field or establish its type or lookup target, do not call this operation."
               }
             ],
             "responses": {
@@ -1484,7 +1484,7 @@
                 },
                 "x-ms-summary": "Table name",
                 "type": "string",
-                "x-ms-description-for-model": "Name of the target Dataverse table (e.g., 'contacts', 'access_rights'). Use get_tables to discover valid names.",
+                "x-ms-description-for-model": "Set to the entity set name (plural collection name) of the target Microsoft Dataverse table. Example: accounts, contacts, incidents. If the value is not already known from context, call GetEntities first to enumerate valid values.",
                 "x-ms-name-for-model": "entity_name"
               },
               {
@@ -1506,7 +1506,7 @@
                 "x-ms-summary": "Select columns",
                 "x-ms-visibility": "advanced",
                 "type": "string",
-                "x-ms-description-for-model": "Optional. Comma-separated list of column logical names to return. Omit to return all columns. Example: name,emailaddress1.",
+                "x-ms-description-for-model": "Optional. Comma-separated list of column logical names to return, taken from the table's metadata. Never guess from a display label, the user's wording, or a conventional name such as name or <prefix>_name; a column the table lacks returns HTTP 400, and then do not send the same column again. List plain column names only: never append an OData annotation such as @OData.Community.Display.V1.FormattedValue (that returns HTTP 400); formatted values for option sets, lookups and dates are returned automatically for the selected columns. Omit to return all columns. Example: emailaddress1,telephone1.",
                 "x-ms-name-for-model": "select"
               },
               {
@@ -1603,7 +1603,7 @@
                 },
                 "x-ms-summary": "Table name",
                 "type": "string",
-                "x-ms-description-for-model": "Name of the target Dataverse table (e.g., 'accounts'). Use get_tables to discover valid names.",
+                "x-ms-description-for-model": "Set to the entity set name (plural collection name) of the target Microsoft Dataverse table. Example: accounts, contacts, incidents. If the value is not already known from context, call GetEntities first to enumerate valid values.",
                 "x-ms-name-for-model": "entity_name"
               },
               {
@@ -1712,7 +1712,7 @@
                 },
                 "x-ms-summary": "Table name",
                 "type": "string",
-                "x-ms-description-for-model": "Name of the target Dataverse table (e.g., 'contacts'). Use get_tables to discover valid names.",
+                "x-ms-description-for-model": "Set to the entity set name (plural collection name) of the target Microsoft Dataverse table. Example: accounts, contacts, incidents. If the value is not already known from context, call GetEntities first to enumerate valid values.",
                 "x-ms-name-for-model": "entity_name"
               },
               {
@@ -1744,7 +1744,7 @@
                   }
                 },
                 "x-ms-summary": "Row Item",
-                "x-ms-description-for-model": "Set to a JSON object of column logical names and values to set on the row. Include only the columns you want to change. For lookup columns use the @odata.bind format.",
+                "x-ms-description-for-model": "Set to a JSON object of column logical names and values to set on the row. Keys must be column logical names (case-sensitive). Include only the columns you want to change if the row already exists; do not resend unchanged columns. For lookup columns use the @odata.bind format, e.g. \"primarycontactid@odata.bind\": \"/contacts(<guid>)\"; do not set a lookup column directly to a raw id or name. If the row does not exist, this creates it, so include every column value the new row needs. Use JSON true or false, not 1 or 0, for Boolean column values. For values known to belong to numeric columns, use JSON numbers rather than quoted numeric strings. Example: {\"telephone1\": \"+1 425 555 0100\", \"primarycontactid@odata.bind\": \"/contacts(3ce6c728-3c8a-4b55-a4ee-a251b253c3ee)\"}.",
                 "x-ms-name-for-model": "item"
               }
             ],
@@ -1771,7 +1771,7 @@
             "deprecated": false,
             "x-ms-visibility": "important",
             "x-ms-name-for-model": "update_record",
-            "x-ms-description-for-model": "Updates an existing row or inserts a new one if the recordId is not found (upsert). Requires: 'entityName', 'recordId' (the primary key GUID), and 'item' (a JSON object with field values). All field values MUST go inside the 'item' object -- do NOT pass them as top-level parameters. Example: {\"entityName\": \"contacts\", \"recordId\": \"d5be32ad-...\", \"item\": {\"firstname\": \"Mary\"}}. Unlike update_row, this does NOT fail if the record doesn't exist -- it creates a new row instead.",
+            "x-ms-description-for-model": "Update a row in a Microsoft Dataverse table identified by its unique row id (GUID), or create it if it does not exist (upsert). Provide the changed column values inside the item object.",
             "externalDocs": {
               "url": "https://docs.microsoft.com/connectors/commondataserviceforapps/#upsert-a-row"
             }
@@ -1855,7 +1855,7 @@
                 },
                 "x-ms-summary": "Table name",
                 "type": "string",
-                "x-ms-description-for-model": "Name of the target Dataverse table (e.g., 'contacts', 'access_rights'). Use get_tables to discover valid names.",
+                "x-ms-description-for-model": "Set to the entity set name (plural collection name) of the target Microsoft Dataverse table. Example: accounts, contacts, incidents. If the value is not already known from context, call GetEntities first to enumerate valid values.",
                 "x-ms-name-for-model": "entity_name"
               },
               {
@@ -1887,7 +1887,7 @@
                   }
                 },
                 "x-ms-summary": "Row Item",
-                "x-ms-description-for-model": "Set to a JSON object of column logical names and values to set on the row. Include only the columns you want to change. For lookup columns use the @odata.bind format.",
+                "x-ms-description-for-model": "Set to a JSON object of column logical names and values to set on the row; the row must already exist. Keys must be column logical names (case-sensitive). Include only the columns you want to change on the existing row; do not resend unchanged columns. For lookup columns use the @odata.bind format, e.g. \"primarycontactid@odata.bind\": \"/contacts(<guid>)\"; do not set a lookup column directly to a raw id or name. Use JSON true or false, not 1 or 0, for Boolean column values. For values known to belong to numeric columns, use JSON numbers rather than quoted numeric strings. Example: {\"telephone1\": \"+1 425 555 0100\", \"primarycontactid@odata.bind\": \"/contacts(3ce6c728-3c8a-4b55-a4ee-a251b253c3ee)\"}.",
                 "x-ms-name-for-model": "item"
               }
             ],
@@ -1977,6 +1977,7 @@
                 "name": "organization",
                 "in": "header",
                 "description": "Choose an environment",
+                "x-ms-description-for-model": "Set to the URL or unique name of the target Power Platform environment (organization) that contains the table. If the value is not already known from context, call GetOrganizations first to enumerate valid values.",
                 "required": true,
                 "x-ms-dynamic-values": {
                   "operationId": "GetOrganizations",
@@ -2012,6 +2013,7 @@
                 "name": "entityName",
                 "in": "path",
                 "description": "Choose a table",
+                "x-ms-description-for-model": "Set to the entity set name (plural logical name) of the target Microsoft Dataverse table. Example: accounts, contacts. If the value is not already known from context, call GetEntitiesWithOrganization first to enumerate valid values.",
                 "required": true,
                 "x-ms-url-encoding": "double",
                 "x-ms-dynamic-values": {
@@ -2060,7 +2062,7 @@
                 "x-ms-visibility": "advanced",
                 "type": "string",
                 "x-ms-name-for-model": "select",
-                "x-ms-description-for-model": "Set to a comma-separated list of column unique names to limit which columns are returned. Leave empty to return the default columns."
+                "x-ms-description-for-model": "Optional. Comma-separated list of column logical names to return. Use ONLY names verified by GetMetadataForGetEntityWithOrganization for this exact environment and table - reuse metadata already fetched this conversation if it contains every needed column, else fetch metadata first. Never guess from a display label, the user's wording, or a conventional name such as name or <prefix>_name; a column the table lacks returns HTTP 400. If that happens, do not send the same column again. List plain column names only: never append an OData annotation such as @OData.Community.Display.V1.FormattedValue (that returns HTTP 400); formatted values for option sets, lookups and dates are returned automatically for the selected columns. Leave empty to return the default columns. Example: emailaddress1,telephone1."
               },
               {
                 "name": "$expand",
@@ -2153,6 +2155,7 @@
             ],
             "summary": "Delete a row from selected environment",
             "description": "Delete a row from a table in a Power Platform environment.",
+            "x-ms-description-for-model": "Delete a row by its unique row id (GUID) from a Microsoft Dataverse table in the specified Power Platform environment.",
             "operationId": "DeleteRecordWithOrganization",
             "consumes": [],
             "produces": [
@@ -2171,6 +2174,7 @@
                 "name": "organization",
                 "in": "header",
                 "description": "Choose an environment",
+                "x-ms-description-for-model": "Set to the URL or unique name of the target Power Platform environment (organization) that contains the table. If the value is not already known from context, call GetOrganizations first to enumerate valid values.",
                 "required": true,
                 "x-ms-dynamic-values": {
                   "operationId": "GetOrganizations",
@@ -2195,6 +2199,7 @@
                 "name": "entityName",
                 "in": "path",
                 "description": "Choose a table",
+                "x-ms-description-for-model": "Set to the entity set name (plural logical name) of the target Microsoft Dataverse table. Example: accounts, contacts. If the value is not already known from context, call GetEntitiesWithOrganization first to enumerate valid values.",
                 "required": true,
                 "x-ms-url-encoding": "double",
                 "x-ms-dynamic-values": {
@@ -2268,6 +2273,7 @@
             ],
             "summary": "Upsert a row in selected environment",
             "description": "Update or add (upsert) a row in a table in a Power Platform environment.",
+            "x-ms-description-for-model": "Upsert a row (update if it exists, otherwise create) in a Microsoft Dataverse table in the specified Power Platform environment, identified by row id.",
             "operationId": "UpdateRecordWithOrganization",
             "consumes": [],
             "produces": [
@@ -2317,6 +2323,7 @@
                 "name": "organization",
                 "in": "header",
                 "description": "Choose an environment",
+                "x-ms-description-for-model": "Set to the URL or unique name of the target Power Platform environment (organization) that contains the table. If the value is not already known from context, call GetOrganizations first to enumerate valid values.",
                 "required": true,
                 "x-ms-dynamic-values": {
                   "operationId": "GetOrganizations",
@@ -2341,6 +2348,7 @@
                 "name": "entityName",
                 "in": "path",
                 "description": "Choose a table",
+                "x-ms-description-for-model": "Set to the entity set name (plural logical name) of the target Microsoft Dataverse table. Example: accounts, contacts. If the value is not already known from context, call GetEntitiesWithOrganization first to enumerate valid values.",
                 "required": true,
                 "x-ms-url-encoding": "double",
                 "x-ms-dynamic-values": {
@@ -2414,7 +2422,7 @@
                 },
                 "x-ms-summary": "Row Item",
                 "x-ms-name-for-model": "item",
-                "x-ms-description-for-model": "Set to a JSON object of column unique name/value pairs for the row to update."
+                "x-ms-description-for-model": "Set to a JSON object containing the column values to set; do not resend unchanged columns if the row already exists. Keys must be column logical names (case-sensitive). For lookup columns use the @odata.bind format, e.g. \"primarycontactid@odata.bind\": \"/contacts(<guid>)\"; do not set a lookup column directly to a raw id or name. If the row does not exist, this creates it, so include every column value the new row needs. Use JSON true or false, not 1 or 0, for Boolean column values. For values known to belong to numeric columns, use JSON numbers rather than quoted numeric strings. Example: {\"telephone1\": \"+1 425 555 0100\", \"primarycontactid@odata.bind\": \"/contacts(3ce6c728-3c8a-4b55-a4ee-a251b253c3ee)\"}."
               }
             ],
             "responses": {
@@ -2527,6 +2535,7 @@
                 "name": "organization",
                 "in": "header",
                 "description": "Choose an environment",
+                "x-ms-description-for-model": "Set to the URL or unique name of the target Power Platform environment (organization) that contains the table. If the value is not already known from context, call GetOrganizations first to enumerate valid values.",
                 "required": true,
                 "x-ms-dynamic-values": {
                   "operationId": "GetOrganizations",
@@ -2551,6 +2560,7 @@
                 "name": "entityName",
                 "in": "path",
                 "description": "Choose a table",
+                "x-ms-description-for-model": "Set to the entity set name (plural logical name) of the target Microsoft Dataverse table. Example: accounts, contacts. If the value is not already known from context, call GetEntitiesWithOrganization first to enumerate valid values.",
                 "required": true,
                 "x-ms-url-encoding": "double",
                 "x-ms-dynamic-values": {
@@ -2624,7 +2634,7 @@
                 },
                 "x-ms-summary": "Row Item",
                 "x-ms-name-for-model": "item",
-                "x-ms-description-for-model": "Set to a JSON object of column unique name/value pairs for the row to update."
+                "x-ms-description-for-model": "Set to a JSON object containing only the column values you want to change on the existing row; do not resend unchanged columns. Keys must be column logical names (case-sensitive). For lookup columns use the @odata.bind format, e.g. \"primarycontactid@odata.bind\": \"/contacts(<guid>)\"; do not set a lookup column directly to a raw id or name. Use JSON true or false, not 1 or 0, for Boolean column values. For values known to belong to numeric columns, use JSON numbers rather than quoted numeric strings. Example: {\"telephone1\": \"+1 425 555 0100\", \"primarycontactid@odata.bind\": \"/contacts(3ce6c728-3c8a-4b55-a4ee-a251b253c3ee)\"}."
               }
             ],
             "responses": {
@@ -2709,7 +2719,7 @@
                 },
                 "x-ms-summary": "Table name",
                 "type": "string",
-                "x-ms-description-for-model": "Name of the table containing the primary row (e.g., 'contacts'). Use get_tables to discover valid names.",
+                "x-ms-description-for-model": "Set to the entity set name (plural collection name) of the table that contains the primary row. Example: accounts, contacts. If the value is not already known from context, call GetEntities first to enumerate valid values.",
                 "x-ms-name-for-model": "entity_name"
               },
               {
@@ -2742,7 +2752,7 @@
                 },
                 "x-ms-summary": "Relationship",
                 "type": "string",
-                "x-ms-description-for-model": "Name of the Dataverse relationship to use (e.g., 'contact_customer_accounts'). Must be a valid relationship defined in the schema.",
+                "x-ms-description-for-model": "Set to the schema name of the Dataverse relationship to use. Example: contact_customer_accounts. If the value is not already known from context, call GetEntityRelationships first to enumerate valid values.",
                 "x-ms-name-for-model": "association_entity_relationship"
               },
               {
@@ -2769,7 +2779,7 @@
             "deprecated": false,
             "x-ms-visibility": "important",
             "x-ms-name-for-model": "associate_entities",
-            "x-ms-description-for-model": "Creates an association between two Dataverse rows via a named relationship. Supports one-to-many and many-to-many relationship types. The '@odata.id' parameter must be a URL pointing to the related row. The URL format is: https://<org>.crm.dynamics.com/api/data/v9.0/<entity_plural>(<guid>). The hostname, entity name, and GUID must match values from your Dataverse environment -- do not guess these.",
+            "x-ms-description-for-model": "Create an association between two Microsoft Dataverse rows through a named relationship (one-to-many or many-to-many). Call this operation whenever the user asks to relate or link two rows. A lookup field that already appears to reference the other row is not proof the association exists, so still perform the call to make the relationship explicit rather than skipping it. Get the exact relationship schema name from GetEntityRelationships for the primary table, and resolve each row's id with ListRecords or GetRelevantRows.",
             "externalDocs": {
               "url": "https://docs.microsoft.com/connectors/commondataserviceforapps/#relate-rows"
             }
@@ -2811,7 +2821,7 @@
                 },
                 "x-ms-summary": "Table name",
                 "type": "string",
-                "x-ms-description-for-model": "Name of the table containing the primary row (e.g., 'contacts'). Use get_tables to discover valid names.",
+                "x-ms-description-for-model": "Set to the entity set name (plural collection name) of the table that contains the primary row. Example: accounts, contacts. If the value is not already known from context, call GetEntities first to enumerate valid values.",
                 "x-ms-name-for-model": "entity_name"
               },
               {
@@ -2843,7 +2853,7 @@
                 },
                 "x-ms-summary": "Relationship",
                 "type": "string",
-                "x-ms-description-for-model": "Name of the Dataverse relationship to remove (e.g., 'contact_customer_accounts'). Must be a valid relationship defined in the schema.",
+                "x-ms-description-for-model": "Set to the schema name of the Dataverse relationship to use. Example: contact_customer_accounts. If the value is not already known from context, call GetEntityRelationships first to enumerate valid values.",
                 "x-ms-name-for-model": "association_entity_relationship"
               },
               {
@@ -2868,7 +2878,7 @@
             "deprecated": false,
             "x-ms-visibility": "important",
             "x-ms-name-for-model": "disassociate_entities",
-            "x-ms-description-for-model": "Removes an existing association between two Dataverse rows. The inverse of relate_rows -- disconnects a relationship without deleting either row. The '$id' parameter must be a URL pointing to the related row. The URL format is: https://<org>.crm.dynamics.com/api/data/v9.0/<entity_plural>(<guid>). The hostname, entity name, and GUID must match values from your Dataverse environment -- do not guess these.",
+            "x-ms-description-for-model": "Remove an existing association between two Microsoft Dataverse rows through a named relationship, without deleting either row. Call this operation whenever the user asks to unrelate or unlink two rows; proceed with the call even if a lookup field does not clearly display the existing link. Get the relationship schema name from GetEntityRelationships for the primary table, and resolve each row's id with ListRecords or GetRelevantRows.",
             "externalDocs": {
               "url": "https://docs.microsoft.com/connectors/commondataserviceforapps/#unrelate-rows"
             }
@@ -2883,6 +2893,7 @@
             ],
             "summary": "Relate rows in selected environment",
             "description": "Associate individual rows in tables that have a one-to-many or many-to-many relationship in the same Power Platform environment.",
+            "x-ms-description-for-model": "Relate (associate) a Microsoft Dataverse row to another row across a one-to-many or many-to-many relationship in the specified Power Platform environment. Call this operation whenever the user asks to relate or link two rows. A lookup field that already appears to reference the other row is not proof the association exists, so still perform the call to make the relationship explicit rather than skipping it. Get the exact relationship schema name from GetEntityRelationshipsWithOrganization, and resolve each row's id with ListRecordsWithOrganization or GetRelevantRows.",
             "operationId": "AssociateEntitiesWithOrganization",
             "consumes": [],
             "produces": [
@@ -2901,6 +2912,7 @@
                 "name": "organization",
                 "in": "header",
                 "description": "Choose an environment",
+                "x-ms-description-for-model": "Set to the URL or unique name of the target Power Platform environment (organization) that contains the table. If the value is not already known from context, call GetOrganizations first to enumerate valid values.",
                 "required": true,
                 "x-ms-dynamic-values": {
                   "operationId": "GetOrganizations",
@@ -2925,6 +2937,7 @@
                 "name": "entityName",
                 "in": "path",
                 "description": "Choose a table",
+                "x-ms-description-for-model": "Set to the entity set name (plural logical name) of the target Microsoft Dataverse table. Example: accounts, contacts. If the value is not already known from context, call GetEntitiesWithOrganization first to enumerate valid values.",
                 "required": true,
                 "x-ms-url-encoding": "double",
                 "x-ms-dynamic-values": {
@@ -2968,6 +2981,7 @@
                 "name": "associationEntityRelationship",
                 "in": "path",
                 "description": "Choose relationship type",
+                "x-ms-description-for-model": "Set to the schema name of the relationship (one-to-many or many-to-many) that links the two tables. If the value is not already known from context, call GetEntityRelationshipsWithOrganization first to enumerate valid values.",
                 "required": true,
                 "x-ms-url-encoding": "double",
                 "x-ms-dynamic-values": {
@@ -3038,6 +3052,7 @@
             ],
             "summary": "Unrelate rows in selected environment",
             "description": "Remove the association between individual rows in a Power Platform environment.",
+            "x-ms-description-for-model": "Remove the relationship (disassociate) between a Microsoft Dataverse row and a related row across a one-to-many or many-to-many relationship in the specified Power Platform environment. Call this operation whenever the user asks to unrelate or unlink two rows; proceed with the call even if a lookup field does not clearly display the existing link. Get the relationship schema name from GetEntityRelationshipsWithOrganization, and resolve each row's id with ListRecordsWithOrganization or GetRelevantRows.",
             "operationId": "DisassociateEntitiesWithOrganization",
             "consumes": [],
             "produces": [
@@ -3056,6 +3071,7 @@
                 "name": "organization",
                 "in": "header",
                 "description": "Choose an environment",
+                "x-ms-description-for-model": "Set to the URL or unique name of the target Power Platform environment (organization) that contains the table. If the value is not already known from context, call GetOrganizations first to enumerate valid values.",
                 "required": true,
                 "x-ms-dynamic-values": {
                   "operationId": "GetOrganizations",
@@ -3080,6 +3096,7 @@
                 "name": "entityName",
                 "in": "path",
                 "description": "Choose a table",
+                "x-ms-description-for-model": "Set to the entity set name (plural logical name) of the target Microsoft Dataverse table. Example: accounts, contacts. If the value is not already known from context, call GetEntitiesWithOrganization first to enumerate valid values.",
                 "required": true,
                 "x-ms-url-encoding": "double",
                 "x-ms-dynamic-values": {
@@ -3123,6 +3140,7 @@
                 "name": "associationEntityRelationship",
                 "in": "path",
                 "description": "Choose relationship type",
+                "x-ms-description-for-model": "Set to the schema name of the relationship (one-to-many or many-to-many) that links the two tables. If the value is not already known from context, call GetEntityRelationshipsWithOrganization first to enumerate valid values.",
                 "required": true,
                 "x-ms-dynamic-values": {
                   "operationId": "GetEntityRelationshipsWithOrganization",
@@ -3210,6 +3228,7 @@
                 "name": "actionName",
                 "in": "path",
                 "description": "Choose an action",
+                "x-ms-description-for-model": "Set to the unique name of the Microsoft Dataverse action, function, or custom API to run. If the value is not already known from context, call GetUnboundActions first to enumerate valid values.",
                 "required": true,
                 "x-ms-url-encoding": "double",
                 "x-ms-dynamic-values": {
@@ -3283,7 +3302,7 @@
             "summary": "Perform an unbound action in selected environment",
             "description": "Run a global Dataverse action in a Power Platform environment, including custom actions.",
             "x-ms-name-for-model": "perform_unbound_action_with_organization",
-            "x-ms-description-for-model": "Run an unbound Microsoft Dataverse action (one not tied to a specific row) in a specific Power Platform environment.",
+            "x-ms-description-for-model": "Run an unbound Microsoft Dataverse action (one not tied to a specific row) in a specific Power Platform environment. Only actions can run here: this operation sends POST, so a Dataverse function such as WhoAmI or RetrieveVersion is not an action and fails with HTTP 404. action_name is case-sensitive; unless it already came from a GetUnboundActionsWithOrganization result for this organization, call GetUnboundActionsWithOrganization first and use the returned value exactly. Before building item, call GetMetadataForUnboundActionInputWithOrganization for this exact organization and action_name, and send only the parameter names it returns, with their exact letter case and types. A parameter typed as a table row takes an object with \"@odata.type\": \"Microsoft.Dynamics.CRM.<table logical name>\" and that row's primary key, e.g. {\"@odata.type\": \"Microsoft.Dynamics.CRM.account\", \"accountid\": \"<guid>\"}. If the action is rejected by a plug-in or business rule in the environment (for example error code 0x80040265), report that message to the user rather than retrying the same call.",
             "operationId": "PerformUnboundActionWithOrganization",
             "consumes": [],
             "produces": [
@@ -3320,7 +3339,7 @@
                 "x-ms-summary": "Environment",
                 "x-ms-visibility": "important",
                 "x-ms-name-for-model": "organization",
-                "x-ms-description-for-model": "Set to the URL of the target Power Platform environment where the action will run. Get this value from configuration or a prior tool call. Example: 'https://org1a2b3c.crm.dynamics.com'.",
+                "x-ms-description-for-model": "Set to the base URL of the Power Platform environment where the action runs. Provide the environment URL, not its display name. Example: https://org12345.crm.dynamics.com/. If the value is not already known from context, call GetOrganizations first to enumerate valid values.",
                 "type": "string"
               },
               {
@@ -3353,7 +3372,7 @@
                 },
                 "x-ms-summary": "Action Name",
                 "x-ms-name-for-model": "action_name",
-                "x-ms-description-for-model": "Set to the name of the unbound Dataverse action to execute. Examples: 'WhoAmI', 'ExportSolution'.",
+                "x-ms-description-for-model": "Set to the case-sensitive name of the unbound Dataverse action to run. Example: ExportSolution, Merge. Functions such as WhoAmI are not actions and cannot run here. If the value is not already known from a GetUnboundActionsWithOrganization result for this organization, call GetUnboundActionsWithOrganization first to enumerate valid values.",
                 "type": "string"
               },
               {
@@ -3390,7 +3409,7 @@
                 },
                 "x-ms-summary": "Action parameters",
                 "x-ms-name-for-model": "item",
-                "x-ms-description-for-model": "Set to a JSON object containing the input parameters for the selected action (actionName). Include only the parameters the action defines, and pass an empty object {} when it takes no input. Example: {\"SolutionName\": \"MySolution\", \"Managed\": true}."
+                "x-ms-description-for-model": "Set to a JSON object containing the input parameters for the selected action (actionName). Include only the parameter names GetMetadataForUnboundActionInputWithOrganization returns for this action, with their exact letter case and types, and pass an empty object {} when it takes no input. Example: {\"SolutionName\": \"MySolution\", \"Managed\": true}."
               }
             ],
             "responses": {
@@ -3461,6 +3480,7 @@
                 "name": "entityName",
                 "in": "path",
                 "description": "Choose a table",
+                "x-ms-description-for-model": "Set to the entity set name (plural logical name) of the target Microsoft Dataverse table. Example: accounts, contacts. If the value is not already known from context, call GetEntities first to enumerate valid values.",
                 "required": true,
                 "x-ms-url-encoding": "double",
                 "x-ms-dynamic-values": {
@@ -3478,6 +3498,7 @@
                 "name": "actionName",
                 "in": "path",
                 "description": "Choose an action",
+                "x-ms-description-for-model": "Set to the unique name of the Microsoft Dataverse action, function, or custom API to run. If the value is not already known from context, call GetBoundActions first to enumerate valid values.",
                 "required": true,
                 "x-ms-url-encoding": "double",
                 "x-ms-dynamic-values": {
@@ -3589,6 +3610,7 @@
                 "name": "organization",
                 "in": "header",
                 "description": "Choose an environment",
+                "x-ms-description-for-model": "Set to the URL or unique name of the target Power Platform environment (organization) that contains the table. If the value is not already known from context, call GetOrganizations first to enumerate valid values.",
                 "required": true,
                 "x-ms-dynamic-values": {
                   "operationId": "GetOrganizations",
@@ -3613,6 +3635,7 @@
                 "name": "entityName",
                 "in": "path",
                 "description": "Choose a table",
+                "x-ms-description-for-model": "Set to the entity set name (plural logical name) of the target Microsoft Dataverse table. Example: accounts, contacts. If the value is not already known from context, call GetEntitiesWithOrganization first to enumerate valid values.",
                 "required": true,
                 "x-ms-url-encoding": "double",
                 "x-ms-dynamic-values": {
@@ -3645,6 +3668,7 @@
                 "name": "actionName",
                 "in": "path",
                 "description": "Choose an action",
+                "x-ms-description-for-model": "Set to the unique name of the Microsoft Dataverse action, function, or custom API to run. If the value is not already known from context, call GetBoundActionsWithOrganization first to enumerate valid values.",
                 "required": true,
                 "x-ms-url-encoding": "double",
                 "x-ms-dynamic-values": {
@@ -3864,6 +3888,7 @@
                 "name": "entityName",
                 "in": "path",
                 "description": "Choose a table",
+                "x-ms-description-for-model": "Set to the entity set name (plural logical name) of the target Microsoft Dataverse table. Example: accounts, contacts. If the value is not already known from context, call GetEntities first to enumerate valid values.",
                 "required": true,
                 "x-ms-url-encoding": "double",
                 "x-ms-dynamic-values": {
@@ -3892,6 +3917,7 @@
                 "name": "fileImageFieldName",
                 "in": "path",
                 "description": "Choose a column",
+                "x-ms-description-for-model": "Set to the unique name of the File or Image column to read or write. If the value is not already known from context, call GetAttributeFilters first to enumerate valid values.",
                 "required": true,
                 "x-ms-url-encoding": "double",
                 "x-ms-dynamic-list": {
@@ -3938,7 +3964,7 @@
                 "type": "string",
                 "default": "Untitled",
                 "x-ms-name-for-model": "x_ms_file_name",
-                "x-ms-description-for-model": "Set to the file name to assign to the uploaded file or image. The default value is Untitled."
+                "x-ms-description-for-model": "Set to the file name to assign to the uploaded file or image. Optional; defaults to Untitled."
               }
             ],
             "responses": {
@@ -3994,6 +4020,7 @@
                 "name": "organization",
                 "in": "header",
                 "description": "Choose an environment",
+                "x-ms-description-for-model": "Set to the URL or unique name of the target Power Platform environment (organization) that contains the table. If the value is not already known from context, call GetOrganizations first to enumerate valid values.",
                 "required": true,
                 "x-ms-dynamic-values": {
                   "operationId": "GetOrganizations",
@@ -4018,6 +4045,7 @@
                 "name": "entityName",
                 "in": "path",
                 "description": "Choose a table",
+                "x-ms-description-for-model": "Set to the entity set name (plural logical name) of the target Microsoft Dataverse table. Example: accounts, contacts. If the value is not already known from context, call GetEntitiesWithOrganization first to enumerate valid values.",
                 "required": true,
                 "x-ms-url-encoding": "double",
                 "x-ms-dynamic-values": {
@@ -4061,6 +4089,7 @@
                 "name": "fileImageFieldName",
                 "in": "path",
                 "description": "Choose a column",
+                "x-ms-description-for-model": "Set to the unique name of the File or Image column to read or write. If the value is not already known from context, call GetAttributeFiltersWithOrganization first to enumerate valid values.",
                 "required": true,
                 "x-ms-url-encoding": "double",
                 "x-ms-dynamic-values": {
@@ -4128,7 +4157,7 @@
                 "type": "string",
                 "default": "Untitled",
                 "x-ms-name-for-model": "x_ms_file_name",
-                "x-ms-description-for-model": "Set to the file name to assign to the uploaded file or image. The default value is Untitled."
+                "x-ms-description-for-model": "Set to the file name to assign to the uploaded file or image. Optional; defaults to Untitled."
               }
             ],
             "responses": {
@@ -4184,6 +4213,7 @@
                 "name": "entityName",
                 "in": "path",
                 "description": "Choose a table",
+                "x-ms-description-for-model": "Set to the entity set name (plural logical name) of the target Microsoft Dataverse table. Example: accounts, contacts. If the value is not already known from context, call GetEntities first to enumerate valid values.",
                 "required": true,
                 "x-ms-url-encoding": "double",
                 "x-ms-dynamic-values": {
@@ -4212,6 +4242,7 @@
                 "name": "fileImageFieldName",
                 "in": "path",
                 "description": "Choose a column",
+                "x-ms-description-for-model": "Set to the unique name of the File or Image column to read or write. If the value is not already known from context, call GetAttributeFilters first to enumerate valid values.",
                 "required": true,
                 "x-ms-url-encoding": "double",
                 "x-ms-dynamic-list": {
@@ -4305,6 +4336,7 @@
                 "name": "organization",
                 "in": "header",
                 "description": "Choose an environment",
+                "x-ms-description-for-model": "Set to the URL or unique name of the target Power Platform environment (organization) that contains the table. If the value is not already known from context, call GetOrganizations first to enumerate valid values.",
                 "required": true,
                 "x-ms-dynamic-values": {
                   "operationId": "GetOrganizations",
@@ -4329,6 +4361,7 @@
                 "name": "entityName",
                 "in": "path",
                 "description": "Choose a table",
+                "x-ms-description-for-model": "Set to the entity set name (plural logical name) of the target Microsoft Dataverse table. Example: accounts, contacts. If the value is not already known from context, call GetEntitiesWithOrganization first to enumerate valid values.",
                 "required": true,
                 "x-ms-url-encoding": "double",
                 "x-ms-dynamic-values": {
@@ -4372,6 +4405,7 @@
                 "name": "fileImageFieldName",
                 "in": "path",
                 "description": "Choose a column",
+                "x-ms-description-for-model": "Set to the unique name of the File or Image column to read or write. If the value is not already known from context, call GetAttributeFiltersWithOrganization first to enumerate valid values.",
                 "required": true,
                 "x-ms-url-encoding": "double",
                 "x-ms-dynamic-values": {
@@ -4499,14 +4533,546 @@
             "deprecated": false,
             "x-ms-visibility": "important",
             "x-ms-name-for-model": "get_relevant_rows",
-            "x-ms-description-for-model": "Search across one or more Microsoft Dataverse tables using Relevance Search (keyword/full-text matching) and return rows ranked by relevance.",
+            "x-ms-description-for-model": "Search across one or more Microsoft Dataverse tables using Relevance Search (keyword/full-text matching) and return rows ranked by relevance. Requires Dataverse search to be enabled for the environment, and only searches tables enabled for Dataverse search. If this action fails with HTTP 501, relevance search is not available for this request: do not retry the same search; use ListRecords with an OData $filter on the relevant table instead (for example contains(name,'Contoso')) when that tool is available.",
             "externalDocs": {
               "url": "https://docs.microsoft.com/connectors/commondataserviceforapps/#search-rows-(preview)"
             }
           }
         },
-        "/{connectionId}/api/iq/v1.0/semanticmodel": {},
-        "/{connectionId}/api/iq/v1.0.0/semanticmodel": {},
+        "/{connectionId}/api/iq/v1.0/semanticmodel": {
+          "get": {
+            "tags": [
+              "IqSemanticModel",
+              "OrganizationBoundAction"
+            ],
+            "summary": "List semantic models",
+            "description": "Retrieves the semantic models available in the selected Microsoft Dataverse environment.",
+            "operationId": "ListSemanticModels",
+            "consumes": [],
+            "produces": [
+              "application/json",
+              "text/json"
+            ],
+            "parameters": [
+              {
+                "name": "connectionId",
+                "in": "path",
+                "required": true,
+                "x-ms-visibility": "internal",
+                "type": "string"
+              },
+              {
+                "name": "include",
+                "in": "query",
+                "description": "Select botinfo to include information about the agents associated with each semantic model.",
+                "required": false,
+                "x-ms-summary": "Include agent information",
+                "x-ms-visibility": "advanced",
+                "type": "string",
+                "enum": [
+                  "botinfo"
+                ]
+              }
+            ],
+            "responses": {
+              "200": {
+                "description": "OK",
+                "schema": {
+                  "$ref": "#/definitions/IqSemanticModelListResponse"
+                }
+              },
+              "default": {
+                "description": "Operation Failed."
+              }
+            },
+            "deprecated": false,
+            "x-ms-visibility": "important",
+            "x-ms-name-for-model": "list_semantic_models",
+            "x-ms-description-for-model": "Returns the semantic models available in the current Dataverse environment. Use this action to find a model's ID or unique name before asking a question or deleting a model.",
+            "externalDocs": {
+              "url": "https://docs.microsoft.com/connectors/commondataserviceforapps/#list-semantic-models"
+            }
+          },
+          "post": {
+            "tags": [
+              "IqSemanticModel",
+              "OrganizationBoundAction"
+            ],
+            "summary": "Create semantic model",
+            "description": "Creates a semantic model from the selected Microsoft Dataverse tables.",
+            "operationId": "CreateSemanticModel",
+            "consumes": [
+              "application/json",
+              "text/json"
+            ],
+            "produces": [
+              "application/json",
+              "text/json"
+            ],
+            "parameters": [
+              {
+                "name": "connectionId",
+                "in": "path",
+                "required": true,
+                "x-ms-visibility": "internal",
+                "type": "string"
+              },
+              {
+                "name": "CreateSemanticModelRequest",
+                "in": "body",
+                "description": "The unique name for the semantic model and the Dataverse tables to include.",
+                "required": true,
+                "schema": {
+                  "$ref": "#/definitions/IqCreateSemanticModelRequest"
+                },
+                "x-ms-summary": "Semantic model"
+              }
+            ],
+            "responses": {
+              "201": {
+                "description": "Created",
+                "schema": {
+                  "$ref": "#/definitions/IqSemanticModelCreateResponse"
+                }
+              },
+              "default": {
+                "description": "Operation Failed."
+              }
+            },
+            "deprecated": false,
+            "x-ms-visibility": "important",
+            "x-ms-name-for-model": "create_semantic_model",
+            "x-ms-description-for-model": "Creates a semantic model from one or more Dataverse tables. Provide a unique name for the model and the logical name of each table to include.",
+            "externalDocs": {
+              "url": "https://docs.microsoft.com/connectors/commondataserviceforapps/#create-semantic-model"
+            }
+          }
+        },
+        "/{connectionId}/api/iq/v1.0.0/semanticmodel": {
+          "get": {
+            "tags": [
+              "IqSemanticModel",
+              "Runtime"
+            ],
+            "summary": "List semantic models from selected environment",
+            "description": "Retrieves the semantic models available in the selected Microsoft Dataverse environment.",
+            "operationId": "ListSemanticModelsWithOrganization",
+            "consumes": [],
+            "produces": [
+              "application/json",
+              "text/json"
+            ],
+            "parameters": [
+              {
+                "name": "connectionId",
+                "in": "path",
+                "required": true,
+                "x-ms-visibility": "internal",
+                "type": "string"
+              },
+              {
+                "name": "organization",
+                "in": "header",
+                "description": "Choose an environment",
+                "required": true,
+                "x-ms-dynamic-values": {
+                  "operationId": "GetOrganizations",
+                  "parameters": {},
+                  "value-collection": "value",
+                  "value-path": "Url",
+                  "value-title": "FriendlyName"
+                },
+                "x-ms-dynamic-list": {
+                  "operationId": "GetOrganizations",
+                  "parameters": {},
+                  "itemsPath": "value",
+                  "itemValuePath": "Url",
+                  "itemTitlePath": "FriendlyName"
+                },
+                "x-ms-summary": "Environment",
+                "x-ms-visibility": "important",
+                "x-ms-name-for-model": "list_semantic_models_with_organization_organization",
+                "x-ms-description-for-model": "The Power Platform environment containing the Dataverse semantic models.",
+                "type": "string"
+              },
+              {
+                "name": "include",
+                "in": "query",
+                "description": "Select botinfo to include information about the agents associated with each semantic model.",
+                "required": false,
+                "x-ms-summary": "Include agent information",
+                "x-ms-visibility": "advanced",
+                "type": "string",
+                "enum": [
+                  "botinfo"
+                ]
+              }
+            ],
+            "responses": {
+              "200": {
+                "description": "OK",
+                "schema": {
+                  "$ref": "#/definitions/IqSemanticModelListResponse"
+                }
+              },
+              "default": {
+                "description": "Operation Failed."
+              }
+            },
+            "deprecated": false,
+            "x-ms-visibility": "important",
+            "x-ms-name-for-model": "list_semantic_models_with_organization",
+            "x-ms-description-for-model": "Returns semantic models from a selected Dataverse environment. Use this action to find a model's ID or unique name before asking a question or deleting a model.",
+            "externalDocs": {
+              "url": "https://docs.microsoft.com/connectors/commondataserviceforapps/#list-semantic-models-from-selected-environment"
+            }
+          },
+          "post": {
+            "tags": [
+              "IqSemanticModel",
+              "Runtime"
+            ],
+            "summary": "Create semantic model from selected environment",
+            "description": "Creates a semantic model from selected Microsoft Dataverse tables in the selected environment.",
+            "operationId": "CreateSemanticModelWithOrganization",
+            "consumes": [
+              "application/json",
+              "text/json"
+            ],
+            "produces": [
+              "application/json",
+              "text/json"
+            ],
+            "parameters": [
+              {
+                "name": "connectionId",
+                "in": "path",
+                "required": true,
+                "x-ms-visibility": "internal",
+                "type": "string"
+              },
+              {
+                "name": "organization",
+                "in": "header",
+                "description": "Choose an environment",
+                "required": true,
+                "x-ms-dynamic-values": {
+                  "operationId": "GetOrganizations",
+                  "parameters": {},
+                  "value-collection": "value",
+                  "value-path": "Url",
+                  "value-title": "FriendlyName"
+                },
+                "x-ms-dynamic-list": {
+                  "operationId": "GetOrganizations",
+                  "parameters": {},
+                  "itemsPath": "value",
+                  "itemValuePath": "Url",
+                  "itemTitlePath": "FriendlyName"
+                },
+                "x-ms-summary": "Environment",
+                "x-ms-visibility": "important",
+                "x-ms-name-for-model": "create_semantic_model_with_organization_organization",
+                "x-ms-description-for-model": "The Power Platform environment where the Dataverse semantic model is created.",
+                "type": "string"
+              },
+              {
+                "name": "CreateSemanticModelRequest",
+                "in": "body",
+                "description": "The unique name for the semantic model and the Dataverse tables to include.",
+                "required": true,
+                "schema": {
+                  "$ref": "#/definitions/IqCreateSemanticModelRequestWithOrganization"
+                },
+                "x-ms-summary": "Semantic model"
+              }
+            ],
+            "responses": {
+              "201": {
+                "description": "Created",
+                "schema": {
+                  "$ref": "#/definitions/IqSemanticModelCreateResponse"
+                }
+              },
+              "default": {
+                "description": "Operation Failed."
+              }
+            },
+            "deprecated": false,
+            "x-ms-visibility": "important",
+            "x-ms-name-for-model": "create_semantic_model_with_organization",
+            "x-ms-description-for-model": "Creates a semantic model from one or more Dataverse tables in a selected environment. Provide a unique name and the logical name of each table to include.",
+            "externalDocs": {
+              "url": "https://docs.microsoft.com/connectors/commondataserviceforapps/#create-semantic-model-from-selected-environment"
+            }
+          }
+        },
+        "/{connectionId}/api/iq/v1.0/semanticmodel/{id}": {
+          "delete": {
+            "tags": [
+              "IqSemanticModel",
+              "OrganizationBoundAction"
+            ],
+            "summary": "Delete semantic model",
+            "description": "Deletes the selected semantic model. This action does not delete the underlying Microsoft Dataverse tables or their data.",
+            "operationId": "DeleteSemanticModel",
+            "consumes": [],
+            "produces": [
+              "application/json",
+              "text/json"
+            ],
+            "parameters": [
+              {
+                "name": "connectionId",
+                "in": "path",
+                "required": true,
+                "x-ms-visibility": "internal",
+                "type": "string"
+              },
+              {
+                "name": "id",
+                "in": "path",
+                "description": "Enter the ID of the semantic model to delete.",
+                "required": true,
+                "x-ms-summary": "Semantic model ID",
+                "x-ms-visibility": "important",
+                "type": "string"
+              }
+            ],
+            "responses": {
+              "200": {
+                "description": "OK",
+                "schema": {
+                  "$ref": "#/definitions/IqSemanticModelDeleteResponse"
+                }
+              },
+              "default": {
+                "description": "Operation Failed."
+              }
+            },
+            "deprecated": false,
+            "x-ms-visibility": "important",
+            "x-ms-name-for-model": "delete_semantic_model",
+            "x-ms-description-for-model": "Deletes a Dataverse semantic model by ID. This action removes the model and its table associations, but does not delete the underlying Dataverse tables or data.",
+            "externalDocs": {
+              "url": "https://docs.microsoft.com/connectors/commondataserviceforapps/#delete-semantic-model"
+            }
+          }
+        },
+        "/{connectionId}/api/iq/v1.0.0/semanticmodel/{id}": {
+          "delete": {
+            "tags": [
+              "IqSemanticModel",
+              "Runtime"
+            ],
+            "summary": "Delete semantic model from selected environment",
+            "description": "Deletes the selected semantic model from the selected environment. This action does not delete the underlying Microsoft Dataverse tables or their data.",
+            "operationId": "DeleteSemanticModelWithOrganization",
+            "consumes": [],
+            "produces": [
+              "application/json",
+              "text/json"
+            ],
+            "parameters": [
+              {
+                "name": "connectionId",
+                "in": "path",
+                "required": true,
+                "x-ms-visibility": "internal",
+                "type": "string"
+              },
+              {
+                "name": "organization",
+                "in": "header",
+                "description": "Choose an environment",
+                "required": true,
+                "x-ms-dynamic-values": {
+                  "operationId": "GetOrganizations",
+                  "parameters": {},
+                  "value-collection": "value",
+                  "value-path": "Url",
+                  "value-title": "FriendlyName"
+                },
+                "x-ms-dynamic-list": {
+                  "operationId": "GetOrganizations",
+                  "parameters": {},
+                  "itemsPath": "value",
+                  "itemValuePath": "Url",
+                  "itemTitlePath": "FriendlyName"
+                },
+                "x-ms-summary": "Environment",
+                "x-ms-visibility": "important",
+                "x-ms-name-for-model": "delete_semantic_model_with_organization_organization",
+                "x-ms-description-for-model": "The Power Platform environment containing the Dataverse semantic model to delete.",
+                "type": "string"
+              },
+              {
+                "name": "id",
+                "in": "path",
+                "description": "Enter the ID of the semantic model to delete.",
+                "required": true,
+                "x-ms-summary": "Semantic model ID",
+                "x-ms-visibility": "important",
+                "type": "string"
+              }
+            ],
+            "responses": {
+              "200": {
+                "description": "OK",
+                "schema": {
+                  "$ref": "#/definitions/IqSemanticModelDeleteResponse"
+                }
+              },
+              "default": {
+                "description": "Operation Failed."
+              }
+            },
+            "deprecated": false,
+            "x-ms-visibility": "important",
+            "x-ms-name-for-model": "delete_semantic_model_with_organization",
+            "x-ms-description-for-model": "Deletes a Dataverse semantic model by ID from a selected environment. This does not delete the underlying Dataverse tables or data.",
+            "externalDocs": {
+              "url": "https://docs.microsoft.com/connectors/commondataserviceforapps/#delete-semantic-model-from-selected-environment"
+            }
+          }
+        },
+        "/{connectionId}/api/iq/v1.0/ask": {
+          "post": {
+            "tags": [
+              "IqAsk",
+              "OrganizationBoundAction"
+            ],
+            "summary": "Ask using semantic model",
+            "description": "Asks a natural-language question about data in the selected Microsoft Dataverse semantic model.",
+            "operationId": "AskUsingSemanticModel",
+            "consumes": [
+              "application/json",
+              "text/json"
+            ],
+            "produces": [
+              "application/json",
+              "text/json"
+            ],
+            "parameters": [
+              {
+                "name": "connectionId",
+                "in": "path",
+                "required": true,
+                "x-ms-visibility": "internal",
+                "type": "string"
+              },
+              {
+                "name": "AskRequest",
+                "in": "body",
+                "description": "The question, semantic model, and optional response settings.",
+                "required": true,
+                "schema": {
+                  "$ref": "#/definitions/IqAskRequest"
+                },
+                "x-ms-summary": "Ask request"
+              }
+            ],
+            "responses": {
+              "200": {
+                "description": "OK",
+                "schema": {
+                  "$ref": "#/definitions/IqAskResponse"
+                }
+              },
+              "default": {
+                "description": "Operation Failed."
+              }
+            },
+            "deprecated": false,
+            "x-ms-visibility": "important",
+            "x-ms-name-for-model": "ask_using_semantic_model",
+            "x-ms-description-for-model": "Asks a natural-language question about data in a Dataverse semantic model. Provide the question and the model's exact unique name. The response can include matching rows, a summary, citation links, and paging information.",
+            "externalDocs": {
+              "url": "https://docs.microsoft.com/connectors/commondataserviceforapps/#ask-using-semantic-model"
+            }
+          }
+        },
+        "/{connectionId}/api/iq/v1.0.0/ask": {
+          "post": {
+            "tags": [
+              "IqAsk",
+              "Runtime"
+            ],
+            "summary": "Ask using semantic model from selected environment",
+            "description": "Asks a natural-language question about data in a Microsoft Dataverse semantic model in the selected environment.",
+            "operationId": "AskUsingSemanticModelWithOrganization",
+            "consumes": [
+              "application/json",
+              "text/json"
+            ],
+            "produces": [
+              "application/json",
+              "text/json"
+            ],
+            "parameters": [
+              {
+                "name": "connectionId",
+                "in": "path",
+                "required": true,
+                "x-ms-visibility": "internal",
+                "type": "string"
+              },
+              {
+                "name": "organization",
+                "in": "header",
+                "description": "Choose an environment",
+                "required": true,
+                "x-ms-dynamic-values": {
+                  "operationId": "GetOrganizations",
+                  "parameters": {},
+                  "value-collection": "value",
+                  "value-path": "Url",
+                  "value-title": "FriendlyName"
+                },
+                "x-ms-dynamic-list": {
+                  "operationId": "GetOrganizations",
+                  "parameters": {},
+                  "itemsPath": "value",
+                  "itemValuePath": "Url",
+                  "itemTitlePath": "FriendlyName"
+                },
+                "x-ms-summary": "Environment",
+                "x-ms-visibility": "important",
+                "x-ms-name-for-model": "ask_using_semantic_model_with_organization_organization",
+                "x-ms-description-for-model": "The Power Platform environment containing the Dataverse semantic model to query.",
+                "type": "string"
+              },
+              {
+                "name": "AskRequest",
+                "in": "body",
+                "description": "The question, semantic model, and optional response settings.",
+                "required": true,
+                "schema": {
+                  "$ref": "#/definitions/IqAskRequestWithOrganization"
+                },
+                "x-ms-summary": "Ask request"
+              }
+            ],
+            "responses": {
+              "200": {
+                "description": "OK",
+                "schema": {
+                  "$ref": "#/definitions/IqAskResponse"
+                }
+              },
+              "default": {
+                "description": "Operation Failed."
+              }
+            },
+            "deprecated": false,
+            "x-ms-visibility": "important",
+            "x-ms-name-for-model": "ask_using_semantic_model_with_organization",
+            "x-ms-description-for-model": "Asks a natural-language question about data in a Dataverse semantic model in a selected environment. Provide the question and the model's exact unique name.",
+            "externalDocs": {
+              "url": "https://docs.microsoft.com/connectors/commondataserviceforapps/#ask-using-semantic-model-from-selected-environment"
+            }
+          }
+        },
         "/{connectionId}/api/data/v9.2/callbackregistrations": {
           "post": {
             "tags": [
@@ -4542,6 +5108,7 @@
               {
                 "x-ms-summary": "Catalog",
                 "description": "Choose an option to filter tables and actions.",
+                "x-ms-description-for-model": "Set to a catalog value to filter the available tables and actions. If the value is not already known from context, call GetCatalogs first to enumerate valid values.",
                 "type": "string",
                 "name": "catalog",
                 "x-ms-visibility": "important",
@@ -4559,6 +5126,7 @@
               {
                 "x-ms-summary": "Category",
                 "description": "Choose an option to filter tables and actions.",
+                "x-ms-description-for-model": "Set to a category value to filter the available tables and actions. If the value is not already known from context, call GetCategories first to enumerate valid values.",
                 "type": "string",
                 "name": "category",
                 "x-ms-visibility": "important",
@@ -4679,6 +5247,7 @@
               {
                 "x-ms-summary": "Catalog",
                 "description": "Choose a catalog to filter tables and actions.",
+                "x-ms-description-for-model": "Set to a catalog value to filter the available tables and actions. If the value is not already known from context, call GetCatalogs first to enumerate valid values.",
                 "type": "string",
                 "name": "catalog",
                 "x-ms-visibility": "important",
@@ -4696,6 +5265,7 @@
               {
                 "x-ms-summary": "Category",
                 "description": "Choose a category to filter tables and actions.",
+                "x-ms-description-for-model": "Set to a category value to filter the available tables and actions. If the value is not already known from context, call GetCategories first to enumerate valid values.",
                 "type": "string",
                 "name": "category",
                 "x-ms-visibility": "important",
@@ -4730,6 +5300,7 @@
                 "in": "path",
                 "required": true,
                 "description": "Choose an action.",
+                "x-ms-description-for-model": "Set to the unique name of the Microsoft Dataverse action, function, or custom API to run. If the value is not already known from context, call GetBackgroundOperations first to enumerate valid values.",
                 "type": "string",
                 "x-ms-visibility": "important",
                 "x-ms-dynamic-list": {
@@ -5955,7 +6526,7 @@
                 "description": "Enter a table unique name to be searched (default is all tables)"
               },
               "x-ms-visibility": "advanced",
-              "x-ms-description-for-model": "Optional. Array of table names to limit the search to. Omit to search all searchable tables. Example: [\"contacts\", \"accounts\"].",
+              "x-ms-description-for-model": "Optional. Array of table logical names to limit the search to, for example [\"contact\", \"account\"]. Use singular logical names, not entity set names such as contacts or accounts, and only tables enabled for Dataverse search. Omit to search all search-enabled tables. If the call fails with SearchableEntityNotFound, a listed table is not enabled for Dataverse search: retry once without entities, or use ListRecords for that table.",
               "x-ms-name-for-model": "entities"
             },
             "orderby": {
@@ -6051,6 +6622,305 @@
               "x-ms-summary": "Facet results",
               "type": "object",
               "properties": {}
+            }
+          }
+        },
+        "IqCreateSemanticModelRequest": {
+          "description": "The information required to create a semantic model.",
+          "required": [
+            "uniqueName",
+            "tables"
+          ],
+          "type": "object",
+          "properties": {
+            "uniqueName": {
+              "x-ms-summary": "Unique name",
+              "description": "Enter a name that uniquely identifies the semantic model in this environment.",
+              "type": "string",
+              "x-ms-visibility": "important"
+            },
+            "tables": {
+              "x-ms-summary": "Tables",
+              "description": "The logical names of the Microsoft Dataverse tables to include in the semantic model.",
+              "type": "array",
+              "items": {
+                "x-ms-summary": "Table",
+                "type": "string",
+                "x-ms-dynamic-values": {
+                  "operationId": "GetEntities",
+                  "parameters": {},
+                  "value-collection": "value",
+                  "value-path": "LogicalName",
+                  "value-title": "DisplayCollectionName/UserLocalizedLabel/Label"
+                },
+                "x-ms-dynamic-list": {
+                  "operationId": "GetEntities",
+                  "parameters": {},
+                  "itemsPath": "value",
+                  "itemValuePath": "LogicalName",
+                  "itemTitlePath": "DisplayCollectionName/UserLocalizedLabel/Label"
+                }
+              },
+              "x-ms-visibility": "important"
+            }
+          }
+        },
+        "IqCreateSemanticModelRequestWithOrganization": {
+          "description": "The information required to create a semantic model in a selected environment.",
+          "required": [
+            "uniqueName",
+            "tables"
+          ],
+          "type": "object",
+          "properties": {
+            "uniqueName": {
+              "x-ms-summary": "Unique name",
+              "description": "Enter a name that uniquely identifies the semantic model in this environment.",
+              "type": "string",
+              "x-ms-visibility": "important"
+            },
+            "tables": {
+              "x-ms-summary": "Tables",
+              "description": "The logical names of the Microsoft Dataverse tables to include in the semantic model.",
+              "type": "array",
+              "items": {
+                "x-ms-summary": "Table",
+                "type": "string",
+                "x-ms-dynamic-values": {
+                  "operationId": "GetEntitiesWithOrganization",
+                  "parameters": {
+                    "organization": {
+                      "parameter": "organization"
+                    }
+                  },
+                  "value-collection": "value",
+                  "value-path": "LogicalName",
+                  "value-title": "DisplayCollectionName/UserLocalizedLabel/Label"
+                },
+                "x-ms-dynamic-list": {
+                  "operationId": "GetEntitiesWithOrganization",
+                  "parameters": {
+                    "organization": {
+                      "parameterReference": "organization"
+                    }
+                  },
+                  "itemsPath": "value",
+                  "itemValuePath": "LogicalName",
+                  "itemTitlePath": "DisplayCollectionName/UserLocalizedLabel/Label"
+                }
+              },
+              "x-ms-visibility": "important"
+            }
+          }
+        },
+        "IqSemanticModelCreateResponse": {
+          "description": "The result of creating a semantic model.",
+          "type": "object",
+          "properties": {
+            "data": {
+              "$ref": "#/definitions/IqSemanticModelCreateData"
+            },
+            "message": {
+              "x-ms-summary": "Message",
+              "description": "A message that describes the result of the create action.",
+              "type": "string",
+              "x-nullable": true
+            }
+          }
+        },
+        "IqSemanticModelCreateData": {
+          "description": "Information about the semantic model that was created.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "x-ms-summary": "Semantic model ID",
+              "description": "The ID of the semantic model that was created.",
+              "type": "string",
+              "x-nullable": true
+            },
+            "uniqueName": {
+              "x-ms-summary": "Unique name",
+              "description": "The unique name of the semantic model that was created.",
+              "type": "string",
+              "x-nullable": true
+            },
+            "createdOn": {
+              "x-ms-summary": "Created on",
+              "description": "The date and time when the semantic model was created.",
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "IqSemanticModelDeleteResponse": {
+          "description": "The result of deleting a semantic model.",
+          "type": "object",
+          "properties": {
+            "data": {
+              "$ref": "#/definitions/IqSemanticModelDeleteData"
+            },
+            "message": {
+              "x-ms-summary": "Message",
+              "description": "A message that describes the result of the delete action.",
+              "type": "string",
+              "x-nullable": true
+            }
+          }
+        },
+        "IqSemanticModelDeleteData": {
+          "description": "Information about the semantic model that was deleted.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "x-ms-summary": "Semantic model ID",
+              "description": "The ID of the semantic model that was deleted.",
+              "type": "string",
+              "x-nullable": true
+            }
+          }
+        },
+        "IqAskRequest": {
+          "description": "The question to ask and the settings that control the response.",
+          "required": [
+            "query",
+            "semanticModelName"
+          ],
+          "type": "object",
+          "properties": {
+            "query": {
+              "x-ms-summary": "Question",
+              "description": "Enter a natural-language question about the data in the semantic model.",
+              "type": "string",
+              "x-ms-visibility": "important"
+            },
+            "semanticModelName": {
+              "x-ms-summary": "Semantic model name",
+              "description": "Enter the unique name of the semantic model that contains the data to query.",
+              "type": "string",
+              "x-ms-visibility": "important"
+            },
+            "searchMode": {
+              "x-ms-summary": "Search mode",
+              "description": "The search mode to use when answering the question.",
+              "type": "string",
+              "enum": [
+                "Auto",
+                "QuickResponse",
+                "ThinkDeeper"
+              ],
+              "default": "Auto",
+              "x-ms-visibility": "advanced"
+            },
+            "count": {
+              "x-ms-summary": "Row count",
+              "description": "The maximum number of matching rows to return. The default is 100.",
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "maximum": 2000,
+              "default": 100,
+              "x-ms-visibility": "advanced"
+            },
+            "pagingToken": {
+              "x-ms-summary": "Paging token",
+              "description": "To retrieve the next page, enter the paging token returned by the previous response.",
+              "type": "string",
+              "x-nullable": true,
+              "x-ms-visibility": "advanced"
+            }
+          }
+        },
+        "IqAskRequestWithOrganization": {
+          "description": "The question to ask and the settings that control the response in a selected environment.",
+          "required": [
+            "query",
+            "semanticModelName"
+          ],
+          "type": "object",
+          "properties": {
+            "query": {
+              "x-ms-summary": "Question",
+              "description": "Enter a natural-language question about the data in the semantic model.",
+              "type": "string",
+              "x-ms-visibility": "important"
+            },
+            "semanticModelName": {
+              "x-ms-summary": "Semantic model name",
+              "description": "Enter the unique name of the semantic model that contains the data to query.",
+              "type": "string",
+              "x-ms-visibility": "important"
+            },
+            "searchMode": {
+              "x-ms-summary": "Search mode",
+              "description": "The search mode to use when answering the question.",
+              "type": "string",
+              "enum": [
+                "Auto",
+                "QuickResponse",
+                "ThinkDeeper"
+              ],
+              "default": "Auto",
+              "x-ms-visibility": "advanced"
+            },
+            "count": {
+              "x-ms-summary": "Row count",
+              "description": "The maximum number of matching rows to return. The default is 100.",
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "maximum": 2000,
+              "default": 100,
+              "x-ms-visibility": "advanced"
+            },
+            "pagingToken": {
+              "x-ms-summary": "Paging token",
+              "description": "To retrieve the next page, enter the paging token returned by the previous response.",
+              "type": "string",
+              "x-nullable": true,
+              "x-ms-visibility": "advanced"
+            }
+          }
+        },
+        "IqAskResponse": {
+          "description": "The answer and supporting results returned for the question.",
+          "type": "object",
+          "properties": {
+            "rawResult": {
+              "x-ms-summary": "Raw result",
+              "description": "The matching data rows returned for the question.",
+              "type": "array",
+              "x-nullable": true,
+              "items": {
+                "type": "object",
+                "additionalProperties": {}
+              }
+            },
+            "citationLinks": {
+              "x-ms-summary": "Citation links",
+              "description": "Links to the sources used to produce the answer.",
+              "type": "array",
+              "x-nullable": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "summary": {
+              "x-ms-summary": "Summary",
+              "description": "A natural-language summary of the matching data.",
+              "type": "string",
+              "x-nullable": true
+            },
+            "totalResultCount": {
+              "x-ms-summary": "Total result count",
+              "description": "The total number of matching rows.",
+              "type": "integer",
+              "format": "int64"
+            },
+            "pagingToken": {
+              "x-ms-summary": "Paging token",
+              "description": "The token to provide in the next request to retrieve the next page of results.",
+              "type": "string",
+              "x-nullable": true
             }
           }
         },
@@ -6447,14 +7317,14 @@
       "brandColor": "",
       "useNewApimVersion": "true",
       "version": {
-        "previous": "releases/v1.0.1827\\1.0.1827.4939",
-        "current": "releases/v1.0.1831\\1.0.1831.5064"
+        "previous": "releases/v1.0.1835\\1.0.1835.5113",
+        "current": "releases/v1.0.1836\\1.0.1836.5148"
       },
       "OperationIcons": {
-        "mcp_ContactCenterMCPServer": "https://static.powerapps.com/resource/ppcr/releases/v1.0.1831/1.0.1831.5064/commondataserviceforapps/icon_mcp_ContactCenterMCPServer.png",
-        "mcp_ERPMCPServer": "https://static.powerapps.com/resource/ppcr/releases/v1.0.1831/1.0.1831.5064/commondataserviceforapps/icon_mcp_ERPMCPServer.png",
-        "mcp_SalesMCPServer": "https://static.powerapps.com/resource/ppcr/releases/v1.0.1831/1.0.1831.5064/commondataserviceforapps/icon_mcp_SalesMCPServer.png",
-        "mcp_ServiceMCPServer": "https://static.powerapps.com/resource/ppcr/releases/v1.0.1831/1.0.1831.5064/commondataserviceforapps/icon_mcp_ServiceMCPServer.png"
+        "mcp_ContactCenterMCPServer": "https://static.powerapps.com/resource/ppcr/releases/v1.0.1836/1.0.1836.5148/commondataserviceforapps/icon_mcp_ContactCenterMCPServer.png",
+        "mcp_ERPMCPServer": "https://static.powerapps.com/resource/ppcr/releases/v1.0.1836/1.0.1836.5148/commondataserviceforapps/icon_mcp_ERPMCPServer.png",
+        "mcp_SalesMCPServer": "https://static.powerapps.com/resource/ppcr/releases/v1.0.1836/1.0.1836.5148/commondataserviceforapps/icon_mcp_SalesMCPServer.png",
+        "mcp_ServiceMCPServer": "https://static.powerapps.com/resource/ppcr/releases/v1.0.1836/1.0.1836.5148/commondataserviceforapps/icon_mcp_ServiceMCPServer.png"
       }
     },
     "capabilities": [
@@ -6464,7 +7334,7 @@
     "interfaces": {},
     "description": "Provides access to Microsoft Dataverse actions and triggers for Power Platform environments.",
     "createdTime": "2019-03-15T22:52:03.5485869Z",
-    "changedTime": "2026-09-28T16:42:46.4485242Z",
+    "changedTime": "2026-12-01T18:00:58.6476674Z",
     "releaseTag": "Production",
     "tier": "Premium",
     "publisher": "Microsoft",

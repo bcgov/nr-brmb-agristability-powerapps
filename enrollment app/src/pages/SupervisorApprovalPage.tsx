@@ -500,7 +500,7 @@ export function SupervisorApprovalPage() {
     return nextUser;
   };
 
-  const APPROVABLE_STATUSES = new Set([865520005, 865520006]); // UnverifiedENCalculated, VerifiedENCalculalted
+  const APPROVABLE_STATUSES = new Set([865520005, 865520006]); // VerifiedENCalculated, UnverifiedENCalculated
 
   const canApproveRow = (row: SupervisorRowView): boolean => {
     // Must have an approvable enrolment status

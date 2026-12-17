@@ -27,7 +27,7 @@ export function ApproveCalculatedFeesModal({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const APPROVABLE_ENROL_STATUSES = new Set([865520005, 865520006]); // UnverifiedENCalculated, VerifiedENCalculalted
+  const APPROVABLE_ENROL_STATUSES = new Set([865520005, 865520006]); // VerifiedENCalculated, UnverifiedENCalculated
   const selectedRows = rows.filter(r => selectedIds.has(r.vsi_participantprogramyearid));
   const notReadyRows = selectedRows.filter(r => r.vsi_taskstatus !== 865520002);
   const invalidStatusRows = selectedRows.filter(r => !APPROVABLE_ENROL_STATUSES.has(r.vsi_enrolmentstatus as unknown as number));

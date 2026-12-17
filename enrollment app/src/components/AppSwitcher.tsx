@@ -65,7 +65,10 @@ async function resolveFarmsUrl(): Promise<string | null> {
       (typeof r['cr2a9_FARMSURLNEW'] === 'string' && r['cr2a9_FARMSURLNEW'].trim()) ||
       (typeof r['cr2a9_farmsurlnew'] === 'string' && r['cr2a9_farmsurlnew'].trim()) ||
       (typeof r['cr4dd_FARMSURLNEW'] === 'string' && r['cr4dd_FARMSURLNEW'].trim()) ||
-      (typeof r['cr4dd_farmsurlnew'] === 'string' && r['cr4dd_farmsurlnew'].trim())
+      (typeof r['cr4dd_farmsurlnew'] === 'string' && r['cr4dd_farmsurlnew'].trim()) ||
+      // Canonical column, present in every environment (the ad-hoc
+      // *_FARMSURLNEW columns above only exist in dev/test).
+      (typeof r['vsi_farmsurl'] === 'string' && r['vsi_farmsurl'].trim())
     ) || null;
     if (url) return url;
   }
