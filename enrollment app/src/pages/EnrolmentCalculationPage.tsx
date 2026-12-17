@@ -146,7 +146,10 @@ async function getFarmsLegacyBaseUrl(): Promise<string | null> {
       getStringField(row, 'cr2a9_FARMSURLNEW') ||
       getStringField(row, 'cr2a9_farmsurlnew') ||
       getStringField(row, 'cr4dd_FARMSURLNEW') ||
-      getStringField(row, 'cr4dd_farmsurlnew')
+      getStringField(row, 'cr4dd_farmsurlnew') ||
+      // Canonical column, present in every environment (the ad-hoc
+      // *_FARMSURLNEW columns above only exist in dev/test).
+      getStringField(row, 'vsi_farmsurl')
     )
     .find((candidate): candidate is string => !!candidate);
   return farmsUrl ? normalizeUrlBase(farmsUrl) : null;
@@ -1268,7 +1271,7 @@ export function EnrolmentCalculationPage() {
       }
       const completedFields: Partial<Vsi_participantprogramyears> = {
         vsi_taskstatus: 865520002 as unknown as Vsi_participantprogramyears['vsi_taskstatus'],
-        vsi_enrolmentstatus: 865520006 as unknown as Vsi_participantprogramyears['vsi_enrolmentstatus'],
+        vsi_enrolmentstatus: 865520005 as unknown as Vsi_participantprogramyears['vsi_enrolmentstatus'], // VerifiedENCalculated
       };
       patchEnrolmentCache([{ id: resolvedEnrolmentId, fields: completedFields }]);
       setRecord(prev => prev ? { ...prev, ...completedFields } : prev);

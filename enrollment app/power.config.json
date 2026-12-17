@@ -11,7 +11,7 @@
   "localAppUrl": "http://localhost:3000",
   "logoPath": "Default",
   "connectionReferences": {
-    "e7ec7858-6b40-409d-b203-6f9ca702ccce": {
+    "22f137cd-5d9f-490c-9dad-01aff9619050": {
       "id": "/providers/Microsoft.PowerApps/apis/shared_farms-20api-5fe39d1efd21a19d13-5f571039b465579741",
       "displayName": "FARMS API",
       "dataSources": [
@@ -23,7 +23,7 @@
       "sharedConnectionId": "/providers/Microsoft.PowerApps/apis/shared_farms-20api-5fe39d1efd21a19d13-5f571039b465579741/connections/7f0dbaddf90e498e82c553b27272a705",
       "dataSets": {}
     },
-    "93946e75-c817-4f41-8308-3909c39ebdd5": {
+    "7a52d544-7d93-40ac-8c56-c2910cb9006c": {
       "id": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
       "displayName": "Microsoft Dataverse",
       "dataSources": [
@@ -33,7 +33,7 @@
       "sharedConnectionId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps/connections/b05319f6f3244385ac9d9959391a2970",
       "dataSets": {}
     },
-    "7108c017-ef2c-439f-b14a-327b1da6db6a": {
+    "30f763aa-b43a-4fbf-a78c-3864908b213d": {
       "id": "/providers/Microsoft.PowerApps/apis/shared_logicflows",
       "displayName": "Logic flows",
       "dataSources": [
@@ -45,15 +45,15 @@
         "workflowName": "e3f5031f-0d21-4b4e-90ad-bf43d6d496cd"
       }
     },
-    "e0cf26da-39ae-43d8-a316-d876c2542321": {
+    "03d05687-c382-4c91-8820-65f358ad8c6a": {
       "id": "/providers/microsoft.powerapps/apis/shared_sharepointonline",
       "displayName": "SharePoint"
     },
-    "d485979f-422c-4fc9-a472-a80abf4d35f5": {
+    "152f7386-5ba3-456b-a48f-ff7535dcfccb": {
       "id": "/providers/microsoft.powerapps/apis/shared_wordonlinebusiness",
       "displayName": "Word Online (Business)"
     },
-    "09b528f8-54b4-4925-811d-27eb04b3fc75": {
+    "ef8d17ec-b267-46ca-a177-de3e940d7bbe": {
       "id": "/providers/Microsoft.PowerApps/apis/shared_logicflows",
       "displayName": "Logic flows",
       "dataSources": [
@@ -64,12 +64,12 @@
         "workflowDisplayName": "Generate 45 Day Letter",
         "workflowName": "8bdef04a-3078-a8e8-bed0-89163ef5e0c4",
         "dependencies": {
-          "shared_sharepointonline_1": "e0cf26da-39ae-43d8-a316-d876c2542321",
-          "shared_wordonlinebusiness_1": "d485979f-422c-4fc9-a472-a80abf4d35f5"
+          "shared_sharepointonline_1": "03d05687-c382-4c91-8820-65f358ad8c6a",
+          "shared_wordonlinebusiness_1": "152f7386-5ba3-456b-a48f-ff7535dcfccb"
         }
       }
     },
-    "48b9015a-7c47-4c88-a761-4e8ff00e3c4e": {
+    "7e734054-ff98-42ba-939f-c6e917617ce6": {
       "id": "/providers/Microsoft.PowerApps/apis/shared_logicflows",
       "displayName": "Logic flows",
       "dataSources": [
@@ -80,12 +80,12 @@
         "workflowDisplayName": "Generate Bulk Enrolment Notices",
         "workflowName": "1659a9c0-1436-b7b2-d918-2b5b3fc5e819",
         "dependencies": {
-          "shared_wordonlinebusiness": "d485979f-422c-4fc9-a472-a80abf4d35f5",
-          "shared_sharepointonline": "e0cf26da-39ae-43d8-a316-d876c2542321"
+          "shared_wordonlinebusiness": "152f7386-5ba3-456b-a48f-ff7535dcfccb",
+          "shared_sharepointonline": "03d05687-c382-4c91-8820-65f358ad8c6a"
         }
       }
     },
-    "aeb3015a-b880-493e-98b8-3956e15b085e": {
+    "5c74eff2-685b-4894-b49f-a092034909bf": {
       "id": "/providers/Microsoft.PowerApps/apis/shared_logicflows",
       "displayName": "Logic flows",
       "dataSources": [
@@ -97,7 +97,7 @@
         "workflowName": "8689572a-0028-59a4-6c76-579622dddbfb"
       }
     },
-    "89f89910-b54d-4ab6-bb70-2e38c190284e": {
+    "320fa46f-ac3c-4a90-980d-29f4a30ac424": {
       "id": "/providers/Microsoft.PowerApps/apis/shared_logicflows",
       "displayName": "Logic flows",
       "dataSources": [

@@ -191,10 +191,10 @@ export function generateFetchXml(
     filterParts.push('<filter type="or"><condition attribute="vsi_haspartners" operator="eq" value="1"/><condition attribute="vsi_incombinedfarm" operator="eq" value="1"/></filter>');
   }
   if (quickFilters?.filters?.verifiedCalc) {
-    filterParts.push('<condition attribute="vsi_enrolmentstatus" operator="eq" value="865520006"/>');
+    filterParts.push('<condition attribute="vsi_enrolmentstatus" operator="eq" value="865520005"/>');
   }
   if (quickFilters?.filters?.unverifiedCalc) {
-    filterParts.push('<condition attribute="vsi_enrolmentstatus" operator="eq" value="865520005"/>');
+    filterParts.push('<condition attribute="vsi_enrolmentstatus" operator="eq" value="865520006"/>');
   }
   if (quickFilters?.filters?.fortyFiveDayLetter) {
     filterParts.push('<condition attribute="vsi_enrolmentstatus" operator="eq" value="865520010"/>');
@@ -736,13 +736,13 @@ export function parseFetchXmlToFilters(fetchxml: string | undefined | null): Par
       result.partnerships = true;
     }
 
-    // Verified EN Calculated = enrolment status = VerifiedENCalculalted (865520006)
-    if (hasEq('vsi_enrolmentstatus', '865520006')) {
+    // Verified EN Calculated = enrolment status = VerifiedENCalculated (865520005)
+    if (hasEq('vsi_enrolmentstatus', '865520005')) {
       result.verifiedCalc = true;
     }
 
-    // Unverified EN Calculated = enrolment status = UnverifiedENCalculated (865520005)
-    if (hasEq('vsi_enrolmentstatus', '865520005')) {
+    // Unverified EN Calculated = enrolment status = UnverifiedENCalculated (865520006)
+    if (hasEq('vsi_enrolmentstatus', '865520006')) {
       result.unverifiedCalc = true;
     }
 

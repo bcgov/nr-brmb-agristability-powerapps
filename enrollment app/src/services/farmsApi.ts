@@ -1,11 +1,21 @@
 import type { IOperationResult } from '@microsoft/power-apps/data';
 import { getClient } from '@microsoft/power-apps/data';
 import { dataSourcesInfo } from '../../.power/schemas/appschemas/dataSourcesInfo';
+import { DEPLOY_ENV } from '../constants/deployEnvConfig';
 
 type FarmsApiResult<T = unknown> = IOperationResult<T>;
 
 const FARMS_API_DATA_SOURCE_PRIMARY = 'vsi_5ffarms_20api_5f4155bcad29d5d05a';
 const FARMS_API_DATA_SOURCE_LEGACY = 'farms_20api_5fe39d1efd21a19d13_5f571039b465579741';
+// The FARMS connector apiId is environment-specific (dev/test/prod are distinct
+// custom connectors). The deploy script writes the target stage's apiId into
+// deployEnvConfig.ts; derive the datasource key from it so the right connection
+// reference is tried first in every environment.
+const FARMS_API_DATA_SOURCE_CONFIGURED = (() => {
+  const apiId = (DEPLOY_ENV as { farmsApiId?: string }).farmsApiId ?? '';
+  const withoutShared = apiId.startsWith('shared_') ? apiId.slice('shared_'.length) : apiId;
+  return withoutShared.replace(/-/g, '_');
+})();
 const GET_ENROLMENT_NOTICE_WORKFLOW_CALCULATION = 'GetEnrolmentNoticeWorkflowCalculation';
 const GET_ENROLMENT_PARTNERS = 'GetEnrolmentPartners';
 
@@ -58,7 +68,7 @@ function getErrorMessage(error: unknown): string {
 }
 
 function resolveFarmsDataSourceName() {
-  const knownDataSourceNames = [FARMS_API_DATA_SOURCE_PRIMARY, FARMS_API_DATA_SOURCE_LEGACY].filter(
+  const knownDataSourceNames = [FARMS_API_DATA_SOURCE_CONFIGURED, FARMS_API_DATA_SOURCE_PRIMARY, FARMS_API_DATA_SOURCE_LEGACY].filter(
     (name): name is string => !!name
   );
   const sources = dataSourcesInfo as Record<string, { apis?: Record<string, unknown> } | undefined>;
@@ -117,6 +127,25 @@ function ensureFarmsApiMetadata() {
         ...(sources[FARMS_API_DATA_SOURCE_PRIMARY]?.apis ?? {}),
       },
     };
+  }
+
+  // The environment-configured connector may be absent from a schema generated
+  // against another environment; clone metadata from any existing FARMS entry.
+  if (FARMS_API_DATA_SOURCE_CONFIGURED && !(FARMS_API_DATA_SOURCE_CONFIGURED in sources)) {
+    const donorName = [
+      FARMS_API_DATA_SOURCE_PRIMARY,
+      FARMS_API_DATA_SOURCE_LEGACY,
+      ...Object.keys(sources).filter((name) => name.toLowerCase().includes('farms')),
+    ].find((name) => !!sources[name]);
+
+    if (donorName && sources[donorName]) {
+      sources[FARMS_API_DATA_SOURCE_CONFIGURED] = {
+        ...sources[donorName],
+        apis: {
+          ...(sources[donorName]?.apis ?? {}),
+        },
+      };
+    }
   }
 
   for (const existingName of Object.keys(sources)) {
@@ -204,6 +233,7 @@ function isRetryableFarmsBindingError(error: unknown): boolean {
 function getFarmsDataSourceCandidates(): string[] {
   const sources = dataSourcesInfo as Record<string, unknown>;
   const baseCandidates = [
+    FARMS_API_DATA_SOURCE_CONFIGURED,
     FARMS_API_DATA_SOURCE_NAME,
     FARMS_API_DATA_SOURCE_PRIMARY,
     FARMS_API_DATA_SOURCE_LEGACY,

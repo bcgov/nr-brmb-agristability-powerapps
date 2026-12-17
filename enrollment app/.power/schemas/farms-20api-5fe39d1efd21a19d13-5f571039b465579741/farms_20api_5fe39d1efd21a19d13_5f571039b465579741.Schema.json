@@ -1921,6 +1921,15 @@
                 "type": "string"
               },
               {
+                "name": "X-Imported-By",
+                "in": "header",
+                "required": false,
+                "x-ms-summary": "Imported By",
+                "x-ms-visibility": "important",
+                "type": "string",
+                "description": "Email of the user who started the SharePoint CRA import."
+              },
+              {
                 "name": "body",
                 "in": "body",
                 "required": false,
@@ -4177,6 +4186,46 @@
               }
             ]
           }
+        },
+        "/{connectionId}/calculations/scenario-benefits": {
+          "get": {
+            "responses": {
+              "default": {
+                "description": "default",
+                "schema": {}
+              }
+            },
+            "summary": "Get ScenarioBenefit",
+            "description": "Returns FARMS benefit info for SOA reports",
+            "parameters": [
+              {
+                "name": "connectionId",
+                "in": "path",
+                "required": true,
+                "x-ms-visibility": "internal",
+                "type": "string"
+              },
+              {
+                "name": "participantPin",
+                "in": "query",
+                "required": false,
+                "type": "integer"
+              },
+              {
+                "name": "programYear",
+                "in": "query",
+                "required": false,
+                "type": "integer"
+              },
+              {
+                "name": "scenarioNumber",
+                "in": "query",
+                "required": false,
+                "type": "integer"
+              }
+            ],
+            "operationId": "GetScenarioBenefit"
+          }
         }
       },
       "definitions": {},
@@ -4186,11 +4235,11 @@
         "oauth2-auth": {
           "type": "oauth2",
           "flow": "accessCode",
-          "authorizationUrl": "https://login.microsoftonline.com/common/oauth2/authorize",
           "tokenUrl": "https://login.windows.net/common/oauth2/authorize",
           "scopes": {
             "api://dd331d7c-1907-4f37-83e3-9543c9242652/.default": "api://dd331d7c-1907-4f37-83e3-9543c9242652/.default"
-          }
+          },
+          "authorizationUrl": "https://login.microsoftonline.com/common/oauth2/authorize"
         }
       },
       "security": [
@@ -4221,15 +4270,15 @@
       "parameters": {},
       "useNewApimVersion": "True",
       "createdBy": "{\"id\":\"7fd1189f-acfa-4610-918b-81f49cd5a962\",\"displayName\":\"XT:Sargeant, Melinda LWRS:IN\",\"email\":\"msargeant@vividsolutions.com\",\"type\":\"User\",\"tenantId\":\"6fdb5200-3d0d-4a8a-b036-d3685e359adc\",\"userPrincipalName\":\"MSARGEAN@gov.bc.ca\"}",
-      "modifiedBy": "{\"id\":\"7fd1189f-acfa-4610-918b-81f49cd5a962\",\"displayName\":\"Sargeant, Melinda WLRS:EX\",\"email\":\"Melinda.Sargeant@gov.bc.ca\",\"type\":\"User\",\"userType\":\"NotSpecified\",\"tenantId\":\"6fdb5200-3d0d-4a8a-b036-d3685e359adc\",\"userPrincipalName\":\"Melinda.Sargeant@gov.bc.ca\"}",
+      "modifiedBy": "{\"id\":\"24eb9fed-c0b8-4961-8ee9-81a78c149d0b\",\"displayName\":\"Li, Lucas AF:EX\",\"email\":\"Lucas.Li@gov.bc.ca\",\"type\":\"User\",\"userType\":\"NotSpecified\",\"tenantId\":\"6fdb5200-3d0d-4a8a-b036-d3685e359adc\",\"userPrincipalName\":\"Lucas.Li@gov.bc.ca\"}",
       "allowSharing": false,
       "rateLimit": 0
     },
     "capabilities": [],
     "description": "FARMS API DEV - this is the custom connector to the FARMS API Dev Environment",
     "apiDefinitions": {
-      "originalSwaggerUrl": "https://canl001ccaext.blob.core.windows.net/api-swagger-files/farms-20api-5fe39d1efd21a19d13-5f571039b465579741.json_original?skoid=1480fa8b-0bc3-4897-9aea-803edfb99451&sktid=33e01921-4d64-4f8c-a055-5bdaffd5e33d&skt=2026-10-08T15%3A24%3A29Z&ske=2026-10-09T15%3A24%3A29Z&sks=b&skv=2025-01-05&sv=2025-01-05&spr=https&se=2026-10-08T21%3A17%3A06Z&sr=b&sp=r&sig=iTGhY6edgxYFFjYJ3pnI7Z2LBpG4NAMWe5AEC5jcHt8%3D",
-      "modifiedSwaggerUrl": "https://canl001ccaext.blob.core.windows.net/api-swagger-files/farms-20api-5fe39d1efd21a19d13-5f571039b465579741.json?skoid=1480fa8b-0bc3-4897-9aea-803edfb99451&sktid=33e01921-4d64-4f8c-a055-5bdaffd5e33d&skt=2026-10-08T15%3A24%3A29Z&ske=2026-10-09T15%3A24%3A29Z&sks=b&skv=2025-01-05&sv=2025-01-05&spr=https&se=2026-10-08T21%3A17%3A06Z&sr=b&sp=r&sig=K8YSLJI%2BBHfrs%2BRO6tNWS%2FLPsoxvaJ2BaD4K9iXR04k%3D"
+      "originalSwaggerUrl": "https://canl001ccaext.blob.core.windows.net/api-swagger-files/farms-20api-5fe39d1efd21a19d13-5f571039b465579741.json_original?skoid=1480fa8b-0bc3-4897-9aea-803edfb99451&sktid=33e01921-4d64-4f8c-a055-5bdaffd5e33d&skt=2026-12-17T05%3A35%3A12Z&ske=2026-12-18T05%3A35%3A12Z&sks=b&skv=2025-01-05&sv=2025-01-05&spr=https&se=2026-12-17T23%3A34%3A54Z&sr=b&sp=r&sig=cEFo1mlUlr9DDr6c5nQQ5%2BU2E0QKDoHzLBqRLtzX23g%3D",
+      "modifiedSwaggerUrl": "https://canl001ccaext.blob.core.windows.net/api-swagger-files/farms-20api-5fe39d1efd21a19d13-5f571039b465579741.json?skoid=1480fa8b-0bc3-4897-9aea-803edfb99451&sktid=33e01921-4d64-4f8c-a055-5bdaffd5e33d&skt=2026-12-17T05%3A35%3A12Z&ske=2026-12-18T05%3A35%3A12Z&sks=b&skv=2025-01-05&sv=2025-01-05&spr=https&se=2026-12-17T23%3A34%3A54Z&sr=b&sp=r&sig=ND5XTcufKgYtOqdwXjhwC7XN4JUsOjbUzuVDWASPBvw%3D"
     },
     "policyTemplateInstances": [],
     "backendService": {
@@ -4245,16 +4294,16 @@
       "userPrincipalName": "MSARGEAN@gov.bc.ca"
     },
     "modifiedBy": {
-      "id": "7fd1189f-acfa-4610-918b-81f49cd5a962",
-      "displayName": "Sargeant, Melinda WLRS:EX",
-      "email": "Melinda.Sargeant@gov.bc.ca",
+      "id": "24eb9fed-c0b8-4961-8ee9-81a78c149d0b",
+      "displayName": "Li, Lucas AF:EX",
+      "email": "Lucas.Li@gov.bc.ca",
       "type": "User",
       "userType": "NotSpecified",
       "tenantId": "6fdb5200-3d0d-4a8a-b036-d3685e359adc",
-      "userPrincipalName": "Melinda.Sargeant@gov.bc.ca"
+      "userPrincipalName": "Lucas.Li@gov.bc.ca"
     },
     "createdTime": "2025-04-17T18:52:31.7649801Z",
-    "changedTime": "2026-06-25T21:32:14.3377686Z",
+    "changedTime": "2026-12-08T06:32:21.2209957Z",
     "environment": {
       "id": "/providers/Microsoft.PowerApps/environments/dcd88fe8-d919-ee82-8313-8376a1e413f4",
       "name": "dcd88fe8-d919-ee82-8313-8376a1e413f4"

@@ -371,9 +371,9 @@ export class FARMSAPIService {
    * Import CRA
    * Import CRA
    */
-  public static async ImportCRA(fileName: string, Content_Type?: string, body?: string): Promise<IOperationResult<void>> {
-    const params: { fileName: string, "Content-Type"?: string, body?: string } = { fileName, "Content-Type": Content_Type, body };
-    const result = await FARMSAPIService.client.executeAsync<{ fileName: string, "Content-Type"?: string, body?: string }, void>(
+  public static async ImportCRA(fileName: string, Content_Type?: string, X_Imported_By?: string, body?: string): Promise<IOperationResult<void>> {
+    const params: { fileName: string, "Content-Type"?: string, "X-Imported-By"?: string, body?: string } = { fileName, "Content-Type": Content_Type, "X-Imported-By": X_Imported_By, body };
+    const result = await FARMSAPIService.client.executeAsync<{ fileName: string, "Content-Type"?: string, "X-Imported-By"?: string, body?: string }, void>(
       {
         connectorOperation: {
           tableName: FARMSAPIService.dataSourceName,
@@ -1170,6 +1170,23 @@ export class FARMSAPIService {
         connectorOperation: {
           tableName: FARMSAPIService.dataSourceName,
           operationName: 'GetAllProductiveUnitCodes',
+        },
+      });
+    return result;
+  }
+
+  /**
+   * Get ScenarioBenefit
+   * Returns FARMS benefit info for SOA reports
+   */
+  public static async GetScenarioBenefit(participantPin?: number, programYear?: number, scenarioNumber?: number): Promise<IOperationResult<void>> {
+    const params: { participantPin?: number, programYear?: number, scenarioNumber?: number } = { participantPin, programYear, scenarioNumber };
+    const result = await FARMSAPIService.client.executeAsync<{ participantPin?: number, programYear?: number, scenarioNumber?: number }, void>(
+      {
+        connectorOperation: {
+          tableName: FARMSAPIService.dataSourceName,
+          operationName: 'GetScenarioBenefit',
+          parameters: params
         },
       });
     return result;

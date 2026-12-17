@@ -316,8 +316,8 @@ export function DashboardHomePage() {
   const buildServerFilter = useMemo(() => {
     const clauses: string[] = [];
 
-    if (filters.verifiedCalc) clauses.push('vsi_enrolmentstatus eq 865520006');
-    if (filters.unverifiedCalc) clauses.push('vsi_enrolmentstatus eq 865520005');
+    if (filters.verifiedCalc) clauses.push('vsi_enrolmentstatus eq 865520005');
+    if (filters.unverifiedCalc) clauses.push('vsi_enrolmentstatus eq 865520006');
     if (filters.fortyFiveDayLetter) clauses.push('vsi_enrolmentstatus eq 865520010');
     if (filters.partnerships) clauses.push('(vsi_haspartners eq true or vsi_incombinedfarm eq true)');
     if (filters.flagged) {

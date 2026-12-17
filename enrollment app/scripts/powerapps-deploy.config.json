@@ -131,11 +131,12 @@
                                                       ]
                                   },
                          "prod":  {
-                                      "environmentId":  "replace-with-prod-environment-id",
-                                      "dataverseInstanceUrl": "replace-with-prod-dataverse-instance-url",
+                                      "appId":  "808566bb-724b-44b8-b9b3-fb0a5e168508",
+                                      "environmentId":  "364f77ee-ca9a-ed8f-b94d-89a3fa46e6f2",
+                                      "dataverseInstanceUrl": "https://brmb-core.crm3.dynamics.com/",
                                       "modelApps":  [
-                                          { "key": "core-crm", "displayName": "CORE",    "appModuleId": "replace-with-prod-core-crm-app-id", "iconUrl": "/icons/app-core-crm-prod.jpg" },
-                                          { "key": "finance",  "displayName": "FINANCE", "appModuleId": "replace-with-prod-finance-app-id",  "iconUrl": "/icons/app-finance-prod.png" }
+                                          { "key": "core-crm", "displayName": "CORE",    "appModuleId": "89aa057f-ec44-ee11-be6f-002248d5428c", "iconUrl": "/icons/app-core-crm-prod.jpg" },
+                                          { "key": "finance",  "displayName": "FINANCE", "appModuleId": "cc41e698-8f6f-ee11-8179-002248d5428c",  "iconUrl": "/icons/app-finance-prod.png" }
                                       ],
                                       "canvasAppIds":  {
                                           "change-management":  "replace-with-prod-canvas-app-id"
@@ -146,18 +147,18 @@
                                           "farms":             "/icons/app-farms-prod.jpg"
                                       },
                                       "reminderTemplateGuids": {
-                                          "nonPenalty": "replace-with-prod-nonpenalty-template-guid",
-                                          "finalDeadline": "replace-with-prod-finaldeadline-template-guid",
-                                          "lateFinalDeadline": "replace-with-prod-latefinaldeadline-template-guid"
+                                          "nonPenalty": "8fdbc5e2-6a66-f111-ab0d-7ced8de0b3b0",
+                                          "finalDeadline": "63d870a8-6c66-f111-ab0d-7ced8de0b3b0",
+                                          "lateFinalDeadline": "8250c2b6-d095-f111-b8db-7ced8da50fa5"
                                       },
                                       "dataSources":  [
                                                           {
-                                                              "apiId":  "shared_farms-20api-5fe39d1efd21a19d13-5f571039b465579741",
-                                                              "connectionId":  "replace-with-prod-farms-connection-id"
+                                                              "apiId":  "shared_vsi-5ffarms-20api-5f25ab2248f856f74f",
+                                                              "connectionId":  "23ca321612cf413496c7fd4f6e7b7bf5"
                                                           },
                                                           {
                                                               "apiId":  "shared_commondataserviceforapps",
-                                                              "connectionId":  "replace-with-prod-dataverse-connection-id"
+                                                              "connectionId":  "shared-commondataser-e0c256d1-bff3-45c6-9868-300a09766e2b"
                                                           }
                                                       ]
                                   }
